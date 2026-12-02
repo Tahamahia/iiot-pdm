@@ -62,9 +62,13 @@ for k = 1:numel(files)
     pred = 'Normal';
     if best >= thr, pred = labels{iBest}; end
 
-    % Route 2: MATLAB built-ins only (kurtogram -> band-pass envelope spectrum)
-    [~, ~, ~, fc, ~, bw] = kurtogram(x, fs);
-    band = [max(fc - bw / 2, 10), min(fc + bw / 2, fs / 2 - 10)];
+    % Route 2: MATLAB built-ins only (kurtogram -> band-pass envelope spectrum).
+    % Route 2 uses the same admissible-band rule as the Python route (select_band in
+    % src/pdm/dsp/envelope.py): bandwidth >= 2.2 x BPFI, band between 500 Hz and
+    % 0.9 x Nyquist. MATLAB's default kurtogram pick was used before; it chose 6-47 Hz
+    % wide bands (often near 0 Hz) that cannot carry the defect modulation, and crashed
+    % envspectrum on Normal_3 and OR014@6_1.
+    band = kurtogramBand(x, fs, 2.2 * f0(2), 500, 0.9 * fs / 2);
     [es, fe] = envspectrum(x, fs, 'Method', 'hilbert', 'Band', band);
     fk = zeros(1, 3);
     for c = 1:3
@@ -176,6 +180,27 @@ i = idx(j);
 ring = abs(f - f(i)) <= 12 & ~win;
 fpk = f(i);
 pdb = 20 * log10(S(i) / (median(S(ring)) + 1e-30));
+end
+
+function band = kurtogramBand(x, fs, minBW, fLo, fHi)
+% Band of maximum spectral kurtosis from MATLAB's kurtogram, restricted to admissible bands.
+% Row r of the kurtogram map splits [0, fs/2] into bands of width fs / w(r), centred at
+% (k + 1/2) * bw. A band of width B can only carry envelope modulation up to about B/2,
+% so bands narrower than minBW (about twice the highest defect frequency) are excluded,
+% as are bands below fLo or above fHi (anti-aliasing roll-off).
+[kgram, f, w] = kurtogram(x, fs);
+best = -Inf; band = [fLo, fHi];
+for r = 1:numel(w)
+    bw = fs / w(r);
+    if bw < minBW, continue; end
+    centres = ((0:round(fs / 2 / bw) - 1) + 0.5) * bw;
+    for c = centres(centres - bw / 2 >= fLo & centres + bw / 2 <= fHi)
+        [~, j] = min(abs(f - c));
+        if kgram(r, j) > best
+            best = kgram(r, j); band = [c - bw / 2, c + bw / 2];
+        end
+    end
+end
 end
 
 function fpk = peakIn(f, S, f0, tol)
