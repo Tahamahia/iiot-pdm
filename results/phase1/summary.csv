@@ -1,0 +1,9 @@
+method,fault,n,correct,accuracy_%
+sk,B,16,4,25.0
+sk,IR,16,12,75.0
+sk,Normal,4,4,100.0
+sk,OR,28,22,78.6
+cpw,B,16,4,25.0
+cpw,IR,16,12,75.0
+cpw,Normal,4,4,100.0
+cpw,OR,28,24,85.7
