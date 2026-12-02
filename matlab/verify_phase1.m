@@ -102,6 +102,27 @@ fprintf('Wrote %s (%d records)\n', outCsv, height(T));
 % Accuracy of the MATLAB diagnosis
 fprintf('\nMATLAB diagnosis (cepstral route): %d / %d correct\n', sum(strcmp(T.pred, T.fault)), height(T));
 
+% Route-2 check: on faulty records that route 1 diagnosed correctly, the envspectrum
+% peak near the true defect frequency (fenv_<fault>) should coincide with the route-1
+% peak (fmeas_<fault>). Agreement within 0.2 Hz (~one Welch bin of route 1) means the
+% MATLAB-native kurtogram route finds the same spectral line.
+ok = strcmp(T.pred, T.fault) & ~strcmp(T.fault, 'Normal');
+dEnv = zeros(nnz(ok), 1);
+idx = find(ok);
+for i = 1:numel(idx)
+    flt = T.fault{idx(i)};
+    dEnv(i) = abs(T.(['fenv_' flt])(idx(i)) - T.(['fmeas_' flt])(idx(i)));
+end
+fprintf('Route 2 (kurtogram -> envspectrum) vs route 1 peak, %d correctly diagnosed faulty records:\n', numel(idx));
+fprintf('  %.1f %% within 0.2 Hz, max difference %.3f Hz\n', 100 * mean(dEnv <= 0.2), max(dEnv));
+if any(dEnv > 0.2)
+    disp('  Records beyond 0.2 Hz (record, |diff| Hz):');
+    far = find(dEnv > 0.2);
+    for i = far(:)'
+        fprintf('    %-12s %.3f\n', T.record{idx(i)}, dEnv(i));
+    end
+end
+
 % Comparison with the Python results
 pyFile = fullfile(resDir, 'records.csv');
 if isfile(pyFile)
