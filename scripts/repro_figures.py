@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import sys
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -45,6 +46,7 @@ def bar_labels(ax, bars, fmt="{:.1f}", errs=None):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")  # tables contain ± and arrows; Windows consoles default to cp1252
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default="results/repro")
     a = ap.parse_args()

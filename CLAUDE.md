@@ -36,7 +36,9 @@ Machinery Using Vibration Analysis and Edge Machine Learning.*
 * **Reproducibility.** Every run takes explicit seeds; report mean ± sd over >= 3 seeds; append raw
   results as JSON lines under `results/`; figures are generated only from those files.
 * **Two implementations of WDCNN** exist (`models/wdcnn.py` PyTorch for GPU, `models/wdcnn_jax.py`
-  JAX for CPU). Keep them architecturally identical; results must agree within seed variance.
+  JAX for CPU). Keep them architecturally identical, including the initialiser (He normal, zero
+  biases); results must agree within seed variance (`scripts/compare_backends.py`). PyTorch
+  training runs in deterministic mode (`train.enable_determinism`): same seed, same result.
 * Explain every new equation in a docstring: what it computes, not just its formula.
 * Never claim a result in text that is not in a results file produced by code in this repo.
 

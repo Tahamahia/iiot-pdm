@@ -12,6 +12,7 @@ Usage:  python scripts/e3_kernel_table.py [--dir results/e3_kernel_sweep]
 from __future__ import annotations
 
 import argparse
+import sys
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -28,6 +29,7 @@ PAPER_TABLE4 = {
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")  # tables contain ± and arrows; Windows consoles default to cp1252
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default="results/e3_kernel_sweep")
     ap.add_argument("--repeat-of", default="results/repro_torch/results.jsonl",
@@ -81,12 +83,14 @@ def main():
         common = sorted(set(prev) & set(now), key=str)
         if common:
             dif = np.array([abs(prev[k] - now[k]) * 100 for k in common])
+            same = int((dif == 0).sum())
+            verdict = ("The two runs are bit-identical: training is reproducible for a given seed."
+                       if same == len(common) else
+                       "Training is not bit-reproducible here, so single-seed values vary between runs; "
+                       "compare means over seeds.")
             lines += ["", f"Run-to-run check: the kernel-64 rows repeat `{rep.as_posix()}` (same code, backend "
-                      f"and seeds). {int((dif == 0).sum())} of {len(common)} per-seed accuracies are identical; "
-                      f"max difference {dif.max():.1f} pp, mean {dif.mean():.1f} pp. Training is not "
-                      "bit-reproducible here (most likely non-deterministic cuDNN kernels on the GPU; "
-                      "deterministic mode is not enabled), so single-seed values vary between runs; "
-                      "compare means over seeds."]
+                      f"and seeds, separate process). {same} of {len(common)} per-seed accuracies are "
+                      f"identical; max difference {dif.max():.1f} pp, mean {dif.mean():.1f} pp. {verdict}"]
     (d / "table.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 

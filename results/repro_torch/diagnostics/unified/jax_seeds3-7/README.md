@@ -1,0 +1,1 @@
+Diagnostic run: backend jax, extra seeds 3-7 (`repro_wdcnn.py --exp E1 E3 --seeds 3 4 5 6 7 --backend jax`), code at commit 471123f. Used only to test whether the 3-seed E3 disagreement is seed noise; see ../FINDINGS.md.

@@ -1,4 +1,9 @@
-## Investigation of the flagged metrics
+## Investigation of the flagged metrics (before commit 471123f)
+
+*Historical record.* This investigation was run on commit 4b1fbc0, when the PyTorch WDCNN used
+PyTorch's default initialiser and built the network before seeding. "PyTorch native" below means
+that version. Commit 471123f gave both backends the He-normal initialiser and made GPU training
+deterministic; the current comparison is in `../COMPARISON.md`.
 
 No model or training code was changed to make the numbers agree. The differences were
 investigated with `scripts/diag_backend_init.py`, which swaps only the weight initialiser at run

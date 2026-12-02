@@ -35,7 +35,13 @@ def device() -> torch.device:
 
 
 def fit(model: nn.Module, x: np.ndarray, y: np.ndarray, epochs: int = 30, batch: int = 64,
-        lr: float = 1e-3, seed: int = 0, verbose: bool = False) -> nn.Module:
+        lr: float = 1e-3, seed: int = 0, verbose: bool = False, drop_last: bool = False) -> nn.Module:
+    """Adam + cosine schedule, mini-batches reshuffled every epoch.
+
+    drop_last=True skips the final partial batch of every epoch, as the JAX twin does (it needs
+    static shapes). Default False: the partial batch is trained on (it is only skipped below 2
+    samples, where BatchNorm cannot compute a variance).
+    """
     enable_determinism()
     set_seed(seed)
     dev = device()
@@ -52,7 +58,7 @@ def fit(model: nn.Module, x: np.ndarray, y: np.ndarray, epochs: int = 30, batch:
         tot = 0.0
         for i in range(0, len(xt), batch):
             idx = perm[i:i + batch]
-            if len(idx) < 2:
+            if len(idx) < 2 or (drop_last and len(idx) < batch):
                 continue
             xb, yb = xt[idx].to(dev), yt[idx].to(dev)
             opt.zero_grad()

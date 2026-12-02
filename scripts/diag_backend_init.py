@@ -14,7 +14,14 @@ scripts (repro_wdcnn.py E1/E3, e5_unseen_bearing.py). The model code in src/ is 
   --backend jax   --init torch   JAX WDCNN initialised like the PyTorch one
 If initialisation explains the gap, each swapped run should move to the other backend's numbers.
 
-Usage:  python scripts/diag_backend_init.py --backend torch --init jax --out results/repro_torch/diagnostics/torch_jaxinit
+Usage:  python scripts/diag_backend_init.py --backend jax --init torch --out <dir>
+        python scripts/diag_backend_init.py --backend torch --init torch --out <dir>
+
+Since commit 471123f both backends use the He-normal initialiser natively (models/wdcnn.py), so
+"--init jax" is the normal run and is refused. "--init torch" restores PyTorch's default
+U(+-1/sqrt(fan_in)) for either backend. The runs in results/repro_torch/diagnostics/ were made
+before that commit, when "--backend torch --init jax" was the swap and the PyTorch native run
+used PyTorch's default init.
 """
 from __future__ import annotations
 
@@ -35,7 +42,23 @@ def _load_script(name: str):
     return mod
 
 
+def patch_torch_with_torch_default_init() -> None:
+    """PyTorch WDCNN with nn.Conv1d / nn.Linear default init (the pre-471123f behaviour)."""
+    from torch import nn
+    import pdm.models.wdcnn as W
+
+    class WDCNNTorchDefault(W.WDCNN):
+        def reset_parameters(self):
+            for m in self.modules():
+                if isinstance(m, (nn.Conv1d, nn.Linear)):
+                    m.reset_parameters()
+
+    W.WDCNN = WDCNNTorchDefault   # WDCNNClassifier.fit looks WDCNN up in this module at call time
+
+
 def patch_torch_with_jax_init() -> None:
+    """Pre-471123f diagnostic (He init patched into PyTorch); now equals the native init. Kept
+    for the record of how results/repro_torch/diagnostics/torch_jaxinit was produced."""
     import torch
     from torch import nn
     import pdm.models.wdcnn as W
@@ -83,21 +106,39 @@ def patch_jax_with_torch_init() -> None:
     J.init = init_torch_style   # WDCNNClassifier.fit looks init up in this module at call time
 
 
+def patch_torch_drop_last() -> None:
+    """PyTorch training skips the last partial batch of each epoch, like the JAX backend."""
+    import functools
+    import pdm.models.train as T
+    T.fit = functools.partial(T.fit, drop_last=True)   # looked up by WDCNNClassifier.fit at call time
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--backend", choices=["torch", "jax"], required=True)
-    ap.add_argument("--init", choices=["torch", "jax"], required=True)
+    ap.add_argument("--init", choices=["torch", "jax", "native"], default="native",
+                    help="native = the backend's own (He normal in both since 471123f)")
+    ap.add_argument("--drop-last", action="store_true",
+                    help="torch only: skip the last partial training batch, as JAX does")
     ap.add_argument("--out", required=True)
     ap.add_argument("--seeds", nargs="+", default=["0", "1", "2"])
     ap.add_argument("--exp", nargs="+", default=["E3", "E5"], choices=["E3", "E5"])
     a = ap.parse_args()
-    if a.backend == a.init:
-        sys.exit("--init must differ from --backend (the native init is the normal run)")
-    (patch_torch_with_jax_init if a.backend == "torch" else patch_jax_with_torch_init)()
+    if a.init == "jax":
+        sys.exit("--init jax is the native initialiser of both backends since 471123f: use --init native")
+    if a.init == "native" and not a.drop_last:
+        sys.exit("nothing to swap: run the experiment scripts directly")
+    if a.drop_last and a.backend != "torch":
+        sys.exit("--drop-last applies to the torch backend (JAX always drops the partial batch)")
+    if a.init == "torch":
+        (patch_torch_with_torch_default_init if a.backend == "torch" else patch_jax_with_torch_init)()
+    if a.drop_last:
+        patch_torch_drop_last()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "README.md").write_text(
-        f"Diagnostic run: backend {a.backend} with {a.init}-style weight initialisation "
+        f"Diagnostic run: backend {a.backend} with {a.init} weight initialisation"
+        f"{', last partial batch dropped' if a.drop_last else ''} "
         f"(scripts/diag_backend_init.py), seeds {' '.join(a.seeds)}. Model code unchanged.\n",
         encoding="utf-8")
     if "E3" in a.exp:   # E1 training + E3 noise test, exactly as repro_wdcnn.py does it

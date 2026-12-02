@@ -63,6 +63,12 @@ Full numbers: `results/repro/summary.md`; figures 5-7 in `results/repro/`.
 * **Reproduction (E1-E3).** Same-domain and cross-load results match or exceed the paper; our model
   is less noise-robust than reported at low SNR (open question: unreported training details and
   the first-layer kernel, which later work shows the network is very sensitive to).
+* **Two implementations agree.** The PyTorch (GPU) and JAX (CPU) WDCNN share one initialiser
+  (He normal; the paper does not report one), and GPU training is deterministic, so a seed
+  reproduces bit for bit. Cross-check: `results/repro_torch/COMPARISON.md` (1 of 68 metrics
+  flagged with 3 seeds, 0 with 8 seeds for E1/E3). Low-SNR E3 accuracy varies by 5-6 pp between
+  seeds, and noise robustness depends on the initialiser.
+  First-kernel sweep vs the paper's Table 4: `results/e3_kernel_sweep/table.md`.
 * **Leakage-free (E4, fault-size split).** WDCNN falls from ~100 % to ~62 %. The training-free
   physics rule reaches ~58 % with the opposite strengths (inner/outer race vs ball). A simple
   fusion reaches ~80 %, but that rule was chosen on these splits, so it is optimistic.
