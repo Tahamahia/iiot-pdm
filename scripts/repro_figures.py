@@ -181,7 +181,7 @@ def main():
             ba = [100 * r["balanced_acc"] for r in rs]
             rc = np.mean([r["recall"] for r in rs], 0) * 100
             lines.append(f"| {k} | {np.mean(ba):.1f} ± {np.std(ba):.1f} % | " + " | ".join(f"{v:.0f} %" for v in rc) + " |")
-    (d / "summary.md").write_text("\n".join(lines) + "\n")
+    (d / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")  # "→", "±" fail in cp1252
     print("\n".join(lines))
 
 
