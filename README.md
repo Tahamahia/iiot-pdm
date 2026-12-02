@@ -16,7 +16,7 @@ framework we adopt. Physics reference: Smith & Randall, *MSSP* 64–65, 2015. Se
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"                                 # + torch (GPU) or "jax[cpu]"
-bash scripts/fetch_cwru.sh                              # ~500 MB of real vibration records
+python scripts/fetch_cwru.py                            # ~480 MB of real vibration records -> data/cwru (Windows, Linux, macOS)
 pytest                                                  # unit tests (kinematics + DSP)
 python scripts/phase1_verify.py && python scripts/phase1_figures.py            # Phase 1
 python scripts/repro_wdcnn.py --exp E4 E2 E1 E3 --seeds 0 1 2 --backend torch  # Phase 2

@@ -44,7 +44,7 @@ Machinery Using Vibration Analysis and Edge Machine Learning.*
 
 ```bash
 pip install -e ".[dev]"            # plus: torch (GPU build) or "jax[cpu]"
-bash scripts/fetch_cwru.sh          # CWRU data -> data/cwru
+python scripts/fetch_cwru.py        # CWRU data -> data/cwru (junction on Windows, symlink elsewhere)
 pytest                              # unit tests must pass before any experiment
 python scripts/phase1_verify.py     # Phase 1: envelope analysis vs bearing theory
 python scripts/phase1_figures.py
