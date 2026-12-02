@@ -49,3 +49,19 @@ def test_wdcnn_torch_output_shape():
     from pdm.models.wdcnn import WDCNN
     m = WDCNN(10).eval()
     assert m(torch.zeros(3, 2048)).shape == (3, 10)
+
+
+@pytest.mark.parametrize("k", [16, 64, 112])
+def test_first_kernel_sizes_keep_128_outputs_in_both_backends(k):
+    """Paper Table 4 kernel widths: first layer must still output 128 samples (the fc layer
+    expects 64 x 3 inputs, so any other length fails the forward pass)."""
+    torch = pytest.importorskip("torch")
+    from pdm.models.wdcnn import WDCNN
+    m = WDCNN(10, first_kernel=k).eval()
+    assert m.features[0](torch.zeros(3, 1, 2048)).shape[-1] == 128 // 2   # after maxpool 2
+    assert m(torch.zeros(3, 2048)).shape == (3, 10)
+    jax = pytest.importorskip("jax")
+    from pdm.models.wdcnn_jax import apply, init
+    params, state = init(jax.random.PRNGKey(0), n_classes=10, first_kernel=k)
+    logits, _ = apply(params, state, np.zeros((3, 2048), np.float32), train=False, first_kernel=k)
+    assert logits.shape == (3, 10)

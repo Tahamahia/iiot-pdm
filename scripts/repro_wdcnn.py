@@ -11,6 +11,7 @@ Experiments
 Results are appended to results/repro/results.jsonl as each run finishes.
 
 Usage:  python scripts/repro_wdcnn.py --data data/cwru --exp E1 E2 E3 E4 --seeds 0 1 2
+        python scripts/repro_wdcnn.py --exp E1 E3 --first-kernel 112 --out results/e3_kernel_sweep/results.jsonl
 """
 from __future__ import annotations
 
@@ -29,6 +30,7 @@ from pdm.dsp.envelope import ses_window
 from pdm.dsp.kinematic_features import batch_features
 
 BACKEND = "jax"
+FIRST_KERNEL = 64  # width of the first convolution (paper Table 2: 64; Table 4 also reports 16..112)
 
 
 def model(n_classes, seed, epochs):
@@ -36,12 +38,23 @@ def model(n_classes, seed, epochs):
         from pdm.models.wdcnn import WDCNNClassifier
     else:
         from pdm.models.wdcnn_jax import WDCNNClassifier
-    return WDCNNClassifier(n_classes, epochs=epochs, seed=seed)
+    return WDCNNClassifier(n_classes, first_kernel=FIRST_KERNEL, epochs=epochs, seed=seed)
+
+
+def even_kernel(s: str) -> int:
+    """First-layer kernel width. Must be even: with stride 16 and padding (k - 16) / 2 per side
+    the first layer then outputs (2048 + k - 16 - k) // 16 + 1 = 128 samples for any k, as in
+    the paper; an odd k would give 127 and change every later layer's size."""
+    k = int(s)
+    if k < 2 or k % 2:
+        raise argparse.ArgumentTypeError(f"first kernel must be an even integer >= 2, got {s}")
+    return k
 
 SNRS = [-4, -2, 0, 2, 4, 6, 8, 10]
 
 
 def log(out: Path, rec: dict) -> None:
+    rec.update(backend=BACKEND, first_kernel=FIRST_KERNEL)
     rec["time"] = time.strftime("%Y-%m-%d %H:%M:%S")
     with open(out, "a") as f:
         f.write(json.dumps(rec) + "\n")
@@ -145,9 +158,11 @@ def main():
     ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--out", default="results/repro/results.jsonl")
     ap.add_argument("--backend", choices=["jax", "torch"], default="jax")
+    ap.add_argument("--first-kernel", type=even_kernel, default=64,
+                    help="first-layer kernel width (even); passed to both backends")
     a = ap.parse_args()
-    global BACKEND
-    BACKEND = a.backend
+    global BACKEND, FIRST_KERNEL
+    BACKEND, FIRST_KERNEL = a.backend, a.first_kernel
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     if "E4" in a.exp:

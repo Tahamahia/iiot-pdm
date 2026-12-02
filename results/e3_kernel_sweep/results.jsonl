@@ -1,0 +1,81 @@
+{"exp": "E1", "seed": 0, "acc": 0.9933333333333333, "backend": "torch", "n_train": 19800, "n_test": 750, "train_s": 59.7, "first_kernel": 16, "time": "2026-12-02 04:27:13"}
+{"exp": "E3", "seed": 0, "snr_db": -4, "acc": 0.31333333333333335, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:27:13"}
+{"exp": "E3", "seed": 0, "snr_db": -2, "acc": 0.48933333333333334, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:27:13"}
+{"exp": "E3", "seed": 0, "snr_db": 0, "acc": 0.6773333333333333, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:27:13"}
+{"exp": "E3", "seed": 0, "snr_db": 2, "acc": 0.7986666666666666, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:27:13"}
+{"exp": "E3", "seed": 0, "snr_db": 4, "acc": 0.908, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:27:13"}
+{"exp": "E3", "seed": 0, "snr_db": 6, "acc": 0.9693333333333334, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:27:13"}
+{"exp": "E3", "seed": 0, "snr_db": 8, "acc": 0.984, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:27:13"}
+{"exp": "E3", "seed": 0, "snr_db": 10, "acc": 0.9906666666666667, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:27:13"}
+{"exp": "E1", "seed": 1, "acc": 0.9986666666666667, "backend": "torch", "n_train": 19800, "n_test": 750, "train_s": 52.8, "first_kernel": 16, "time": "2026-12-02 04:28:06"}
+{"exp": "E3", "seed": 1, "snr_db": -4, "acc": 0.364, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:28:06"}
+{"exp": "E3", "seed": 1, "snr_db": -2, "acc": 0.49733333333333335, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:28:06"}
+{"exp": "E3", "seed": 1, "snr_db": 0, "acc": 0.5773333333333334, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:28:06"}
+{"exp": "E3", "seed": 1, "snr_db": 2, "acc": 0.732, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:28:06"}
+{"exp": "E3", "seed": 1, "snr_db": 4, "acc": 0.872, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:28:06"}
+{"exp": "E3", "seed": 1, "snr_db": 6, "acc": 0.964, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:28:06"}
+{"exp": "E3", "seed": 1, "snr_db": 8, "acc": 0.9866666666666667, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:28:06"}
+{"exp": "E3", "seed": 1, "snr_db": 10, "acc": 0.9893333333333333, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:28:06"}
+{"exp": "E1", "seed": 2, "acc": 0.9986666666666667, "backend": "torch", "n_train": 19800, "n_test": 750, "train_s": 53.4, "first_kernel": 16, "time": "2026-12-02 04:28:59"}
+{"exp": "E3", "seed": 2, "snr_db": -4, "acc": 0.232, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:28:59"}
+{"exp": "E3", "seed": 2, "snr_db": -2, "acc": 0.39866666666666667, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:28:59"}
+{"exp": "E3", "seed": 2, "snr_db": 0, "acc": 0.5013333333333333, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:28:59"}
+{"exp": "E3", "seed": 2, "snr_db": 2, "acc": 0.64, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:28:59"}
+{"exp": "E3", "seed": 2, "snr_db": 4, "acc": 0.844, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:28:59"}
+{"exp": "E3", "seed": 2, "snr_db": 6, "acc": 0.9693333333333334, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:29:00"}
+{"exp": "E3", "seed": 2, "snr_db": 8, "acc": 0.9866666666666667, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:29:00"}
+{"exp": "E3", "seed": 2, "snr_db": 10, "acc": 0.992, "backend": "torch", "first_kernel": 16, "time": "2026-12-02 04:29:00"}
+{"exp": "E1", "seed": 0, "acc": 1.0, "backend": "torch", "n_train": 19800, "n_test": 750, "train_s": 56.5, "first_kernel": 64, "time": "2026-12-02 04:29:58"}
+{"exp": "E3", "seed": 0, "snr_db": -4, "acc": 0.4693333333333333, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:29:58"}
+{"exp": "E3", "seed": 0, "snr_db": -2, "acc": 0.6386666666666667, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:29:58"}
+{"exp": "E3", "seed": 0, "snr_db": 0, "acc": 0.7893333333333333, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:29:58"}
+{"exp": "E3", "seed": 0, "snr_db": 2, "acc": 0.9253333333333333, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:29:58"}
+{"exp": "E3", "seed": 0, "snr_db": 4, "acc": 0.9746666666666667, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:29:58"}
+{"exp": "E3", "seed": 0, "snr_db": 6, "acc": 0.9906666666666667, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:29:58"}
+{"exp": "E3", "seed": 0, "snr_db": 8, "acc": 0.9933333333333333, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:29:58"}
+{"exp": "E3", "seed": 0, "snr_db": 10, "acc": 0.996, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:29:58"}
+{"exp": "E1", "seed": 1, "acc": 0.9986666666666667, "backend": "torch", "n_train": 19800, "n_test": 750, "train_s": 53.9, "first_kernel": 64, "time": "2026-12-02 04:30:52"}
+{"exp": "E3", "seed": 1, "snr_db": -4, "acc": 0.33466666666666667, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:30:52"}
+{"exp": "E3", "seed": 1, "snr_db": -2, "acc": 0.524, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:30:52"}
+{"exp": "E3", "seed": 1, "snr_db": 0, "acc": 0.6666666666666666, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:30:52"}
+{"exp": "E3", "seed": 1, "snr_db": 2, "acc": 0.7946666666666666, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:30:52"}
+{"exp": "E3", "seed": 1, "snr_db": 4, "acc": 0.9293333333333333, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:30:52"}
+{"exp": "E3", "seed": 1, "snr_db": 6, "acc": 0.9866666666666667, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:30:52"}
+{"exp": "E3", "seed": 1, "snr_db": 8, "acc": 0.9933333333333333, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:30:53"}
+{"exp": "E3", "seed": 1, "snr_db": 10, "acc": 0.9946666666666667, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:30:53"}
+{"exp": "E1", "seed": 2, "acc": 0.9986666666666667, "backend": "torch", "n_train": 19800, "n_test": 750, "train_s": 53.2, "first_kernel": 64, "time": "2026-12-02 04:31:46"}
+{"exp": "E3", "seed": 2, "snr_db": -4, "acc": 0.36, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:31:46"}
+{"exp": "E3", "seed": 2, "snr_db": -2, "acc": 0.48933333333333334, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:31:46"}
+{"exp": "E3", "seed": 2, "snr_db": 0, "acc": 0.684, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:31:46"}
+{"exp": "E3", "seed": 2, "snr_db": 2, "acc": 0.8213333333333334, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:31:46"}
+{"exp": "E3", "seed": 2, "snr_db": 4, "acc": 0.956, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:31:46"}
+{"exp": "E3", "seed": 2, "snr_db": 6, "acc": 0.9893333333333333, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:31:46"}
+{"exp": "E3", "seed": 2, "snr_db": 8, "acc": 0.988, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:31:46"}
+{"exp": "E3", "seed": 2, "snr_db": 10, "acc": 0.9933333333333333, "backend": "torch", "first_kernel": 64, "time": "2026-12-02 04:31:46"}
+{"exp": "E1", "seed": 0, "acc": 1.0, "backend": "torch", "n_train": 19800, "n_test": 750, "train_s": 56.5, "first_kernel": 112, "time": "2026-12-02 04:32:45"}
+{"exp": "E3", "seed": 0, "snr_db": -4, "acc": 0.476, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:32:45"}
+{"exp": "E3", "seed": 0, "snr_db": -2, "acc": 0.64, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:32:45"}
+{"exp": "E3", "seed": 0, "snr_db": 0, "acc": 0.836, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:32:45"}
+{"exp": "E3", "seed": 0, "snr_db": 2, "acc": 0.956, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:32:45"}
+{"exp": "E3", "seed": 0, "snr_db": 4, "acc": 0.992, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:32:45"}
+{"exp": "E3", "seed": 0, "snr_db": 6, "acc": 0.992, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:32:45"}
+{"exp": "E3", "seed": 0, "snr_db": 8, "acc": 0.9946666666666667, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:32:45"}
+{"exp": "E3", "seed": 0, "snr_db": 10, "acc": 0.9986666666666667, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:32:45"}
+{"exp": "E1", "seed": 1, "acc": 0.9986666666666667, "backend": "torch", "n_train": 19800, "n_test": 750, "train_s": 53.0, "first_kernel": 112, "time": "2026-12-02 04:33:38"}
+{"exp": "E3", "seed": 1, "snr_db": -4, "acc": 0.31866666666666665, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:33:38"}
+{"exp": "E3", "seed": 1, "snr_db": -2, "acc": 0.5253333333333333, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:33:38"}
+{"exp": "E3", "seed": 1, "snr_db": 0, "acc": 0.768, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:33:38"}
+{"exp": "E3", "seed": 1, "snr_db": 2, "acc": 0.876, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:33:38"}
+{"exp": "E3", "seed": 1, "snr_db": 4, "acc": 0.9706666666666667, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:33:38"}
+{"exp": "E3", "seed": 1, "snr_db": 6, "acc": 0.9933333333333333, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:33:38"}
+{"exp": "E3", "seed": 1, "snr_db": 8, "acc": 0.9973333333333333, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:33:38"}
+{"exp": "E3", "seed": 1, "snr_db": 10, "acc": 0.9986666666666667, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:33:38"}
+{"exp": "E1", "seed": 2, "acc": 0.9986666666666667, "backend": "torch", "n_train": 19800, "n_test": 750, "train_s": 53.1, "first_kernel": 112, "time": "2026-12-02 04:34:31"}
+{"exp": "E3", "seed": 2, "snr_db": -4, "acc": 0.36533333333333334, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:34:31"}
+{"exp": "E3", "seed": 2, "snr_db": -2, "acc": 0.5733333333333334, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:34:31"}
+{"exp": "E3", "seed": 2, "snr_db": 0, "acc": 0.72, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:34:31"}
+{"exp": "E3", "seed": 2, "snr_db": 2, "acc": 0.8986666666666666, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:34:31"}
+{"exp": "E3", "seed": 2, "snr_db": 4, "acc": 0.9826666666666667, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:34:31"}
+{"exp": "E3", "seed": 2, "snr_db": 6, "acc": 0.9933333333333333, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:34:31"}
+{"exp": "E3", "seed": 2, "snr_db": 8, "acc": 0.9933333333333333, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:34:32"}
+{"exp": "E3", "seed": 2, "snr_db": 10, "acc": 0.9986666666666667, "backend": "torch", "first_kernel": 112, "time": "2026-12-02 04:34:32"}
