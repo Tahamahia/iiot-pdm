@@ -1,0 +1,70 @@
+# Project brief for coding agents
+
+EE599 graduation project (University of Tripoli, Electrical & Electronic Engineering).
+Student: Muhannad Shanqir. Supervisor: Dr. Ramadan Al-Tuwaibi.
+Approved title: *A Virtual Industrial IoT Platform for Predictive Maintenance of Rotating
+Machinery Using Vibration Analysis and Edge Machine Learning.*
+
+## Research framing (do not drift from this)
+
+* **Base paper 1 (model):** W. Zhang, G. Peng, C. Li, Y. Chen, Z. Zhang, "A New Deep Learning Model
+  for Fault Diagnosis with Good Anti-Noise and Domain Adaptation Ability on Raw Vibration Signals,"
+  *Sensors* 17(2):425, 2017 (WDCNN).
+* **Base paper 2 (evaluation):** J. Hendriks, P. Dumond, D. A. Knox, "Towards better benchmarking using
+  the CWRU bearing fault dataset," *Mechanical Systems and Signal Processing* 169:108732, 2022.
+  Splitting CWRU by fault size (different physical bearings in train and test) removes the leakage
+  that inflates most published accuracies.
+* **Physics reference:** W. A. Smith, R. B. Randall, "Rolling element bearing diagnostics using the
+  Case Western Reserve University data: A benchmark study," *MSSP* 64-65:100-131, 2015.
+* **Contributions we are building:**
+  1. Faithful reproduction of WDCNN, then a leakage-free re-evaluation (fault-size split).
+  2. A physics-guided hybrid: bearing-kinematics evidence (envelope analysis at BPFO/BPFI/2BSF)
+     combined with WDCNN, with explainable decisions.
+  3. Deployment of the model at the edge of a virtual IIoT chain (sensor emulator -> Modbus TCP /
+     OPC UA -> MQTT -> edge inference -> InfluxDB -> Grafana) and robustness to network impairments.
+  4. Independent verification of the signal processing in MATLAB (`matlab/verify_phase1.m`).
+
+## Non-negotiable rules
+
+* **No test-set tuning.** Thresholds, hyper-parameters and fusion rules are chosen on training or
+  validation data only. If a choice was informed by test results, say so in code comments and in
+  results files, and confirm it on data that played no part in the choice.
+* **No leakage.** Never put windows from the same recording in both train and test unless the
+  experiment is explicitly the base paper's own protocol (E1-E3), and label such results as such.
+* **Healthy baseline is 48 kHz in CWRU.** Always resample it to 12 kHz (`target_fs=12000`); never feed
+  48 kHz healthy windows next to 12 kHz faulty ones.
+* **Reproducibility.** Every run takes explicit seeds; report mean ± sd over >= 3 seeds; append raw
+  results as JSON lines under `results/`; figures are generated only from those files.
+* **Two implementations of WDCNN** exist (`models/wdcnn.py` PyTorch for GPU, `models/wdcnn_jax.py`
+  JAX for CPU). Keep them architecturally identical; results must agree within seed variance.
+* Explain every new equation in a docstring: what it computes, not just its formula.
+* Never claim a result in text that is not in a results file produced by code in this repo.
+
+## Commands
+
+```bash
+pip install -e ".[dev]"            # plus: torch (GPU build) or "jax[cpu]"
+bash scripts/fetch_cwru.sh          # CWRU data -> data/cwru
+pytest                              # unit tests must pass before any experiment
+python scripts/phase1_verify.py     # Phase 1: envelope analysis vs bearing theory
+python scripts/phase1_figures.py
+python scripts/repro_wdcnn.py --exp E4 E2 E1 E3 --seeds 0 1 2 --backend torch
+python scripts/e4_leakage_free.py --backend torch
+python scripts/repro_figures.py
+```
+
+MATLAB (R2018a+, Signal Processing Toolbox; Predictive Maintenance Toolbox optional):
+`cd matlab; T = verify_phase1();` after `phase1_verify.py` has produced `results/phase1/records.csv`.
+
+## Status
+
+| Phase | Content | State |
+|---|---|---|
+| 1 | Envelope analysis core verified against bearing kinematics on real CWRU data | done |
+| 2 | WDCNN reproduction (E1-E3) and leakage-free evaluation (E4), first hybrid | done (preliminary) |
+| 2b | Confirm the hybrid on unseen bearings: CWRU fan-end (SKF 6203), Paderborn | next |
+| 3 | Learned fusion (physics evidence as network input), ablations, explainability | |
+| 4 | Virtual field layer: emulators, Modbus TCP, OPC UA, MQTT gateway (Docker) | |
+| 5 | Edge inference service, InfluxDB, Grafana SCADA dashboard, alarms | |
+| 6 | Network-impairment study (tc netem): latency, packet loss -> accuracy | |
+| 7 | Thesis | |

@@ -1,0 +1,102 @@
+"""WDCNN: Deep CNN with Wide first-layer kernels (Zhang et al., Sensors 2017, 17(2):425).
+
+Architecture exactly as Table 2 of the paper:
+
+    input 2048x1
+    conv1  64x1 /16, 16 ch, same padding -> 128x16    maxpool 2 -> 64x16
+    conv2   3x1 / 1, 32 ch, same padding ->  64x32    maxpool 2 -> 32x32
+    conv3   3x1 / 1, 64 ch, same padding ->  32x64    maxpool 2 -> 16x64
+    conv4   3x1 / 1, 64 ch, same padding ->  16x64    maxpool 2 ->  8x64
+    conv5   3x1 / 1, 64 ch, no padding   ->   6x64    maxpool 2 ->  3x64
+    fc 100 -> softmax(n_classes)
+
+Batch normalisation follows every convolutional and fully-connected layer,
+before the ReLU. The wide first kernel acts as a learned band-pass filter bank
+on the raw signal, which is what gives the network its noise robustness.
+"""
+from __future__ import annotations
+
+import torch
+from torch import nn
+
+
+def _block(c_in, c_out, k, stride=1, pad=0):
+    return nn.Sequential(
+        nn.Conv1d(c_in, c_out, k, stride=stride, padding=pad),
+        nn.BatchNorm1d(c_out),
+        nn.ReLU(inplace=True),
+        nn.MaxPool1d(2, 2),
+    )
+
+
+class WDCNN(nn.Module):
+    def __init__(self, n_classes: int = 10, first_kernel: int = 64):
+        super().__init__()
+        # "same" padding for stride 16 on 2048 points -> 128 outputs
+        pad1 = (first_kernel - 16) // 2 if first_kernel >= 16 else 0
+        self.features = nn.Sequential(
+            _block(1, 16, first_kernel, stride=16, pad=pad1),
+            _block(16, 32, 3, pad=1),
+            _block(32, 64, 3, pad=1),
+            _block(64, 64, 3, pad=1),
+            _block(64, 64, 3, pad=0),
+        )
+        self.classifier = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(64 * 3, 100),
+            nn.BatchNorm1d(100),
+            nn.ReLU(inplace=True),
+            nn.Linear(100, n_classes),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if x.dim() == 2:
+            x = x.unsqueeze(1)
+        return self.classifier(self.features(x))
+
+
+@torch.no_grad()
+def adapt_bn(model: nn.Module, x_target: torch.Tensor, batch: int = 500) -> None:
+    """AdaBN (Li et al. 2016), as used in the base paper for domain adaptation.
+
+    Re-estimates every BatchNorm layer's mean/variance on *unlabelled* target-domain
+    data while keeping all learned weights fixed: the normalisation statistics move
+    from the training load to the test load.
+    """
+    bns = [m for m in model.modules() if isinstance(m, nn.BatchNorm1d)]
+    for bn in bns:
+        bn.reset_running_stats()
+        bn.momentum = None  # cumulative moving average over all target batches
+    model.train()
+    # shuffle so every batch mixes all classes (class-sorted batches underestimate the variance)
+    x_target = x_target[torch.randperm(len(x_target), generator=torch.Generator().manual_seed(0))]
+    for i in range(0, len(x_target), batch):
+        model(x_target[i:i + batch])
+    model.eval()
+
+
+class WDCNNClassifier:
+    """Scikit-learn-style wrapper with the same API as models/wdcnn_jax.WDCNNClassifier."""
+
+    def __init__(self, n_classes=10, first_kernel=64, epochs=30, batch=64, lr=1e-3, seed=0):
+        self.nc, self.fk, self.epochs, self.batch, self.lr, self.seed = n_classes, first_kernel, epochs, batch, lr, seed
+
+    def fit(self, x, y):
+        from .train import fit
+        self.model = fit(WDCNN(self.nc, self.fk), x, y, epochs=self.epochs, batch=self.batch,
+                         lr=self.lr, seed=self.seed)
+        self._state = {k: v.clone() for k, v in self.model.state_dict().items()}
+        return self
+
+    def predict(self, x):
+        from .train import predict
+        return predict(self.model, x)
+
+    def adapt_bn(self, x_target):
+        dev = next(self.model.parameters()).device
+        adapt_bn(self.model, torch.as_tensor(x_target, dtype=torch.float32, device=dev))
+        return self
+
+    def reset_bn(self):
+        self.model.load_state_dict(self._state)
+        return self

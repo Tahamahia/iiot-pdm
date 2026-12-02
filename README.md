@@ -5,65 +5,94 @@ Student: Muhannad Shanqir · Supervisor: Dr. Ramadan Al-Tuwaibi
 
 A fully virtual Industrial IoT chain (emulated sensors → Modbus TCP / OPC UA → MQTT → edge
 analytics → historian & SCADA dashboard) driven by real vibration data recorded on physical
-bearing test rigs (CWRU, NASA IMS).
+bearing test rigs (CWRU, later Paderborn / NASA IMS).
+
+**Base papers.** (1) Zhang et al., *Sensors* 17(2):425, 2017 — WDCNN, the model we reproduce and
+extend. (2) Hendriks, Dumond & Knox, *MSSP* 169:108732, 2022 — the leakage-free evaluation
+framework we adopt. Physics reference: Smith & Randall, *MSSP* 64–65, 2015. See `CLAUDE.md`.
 
 ## Quick start
 
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
-bash scripts/fetch_cwru.sh                              # ~360 MB of real vibration records
+pip install -e ".[dev]"                                 # + torch (GPU) or "jax[cpu]"
+bash scripts/fetch_cwru.sh                              # ~500 MB of real vibration records
 pytest                                                  # unit tests (kinematics + DSP)
-python scripts/phase1_verify.py --data data/cwru        # Phase 1 experiment
-python scripts/phase1_figures.py --data data/cwru       # thesis figures
+python scripts/phase1_verify.py && python scripts/phase1_figures.py            # Phase 1
+python scripts/repro_wdcnn.py --exp E4 E2 E1 E3 --seeds 0 1 2 --backend torch  # Phase 2
+python scripts/e4_leakage_free.py --backend torch
+python scripts/e5_unseen_bearing.py --backend torch
+python scripts/repro_figures.py
 ```
+
+MATLAB cross-check (Signal Processing Toolbox R2018a+): `cd matlab; T = verify_phase1();`
 
 ## Layout
 
 ```
 src/pdm/
-  bearing.py          bearing kinematics: FTF, BPFO, BPFI, BSF from geometry and speed
-  datasets/cwru.py    loader for CWRU .mat records (labels, speed, resampling)
-  dsp/features.py     time-domain condition indicators (RMS, kurtosis, crest, ...)
-  dsp/envelope.py     spectral kurtosis band selection, cepstral pre-whitening, squared envelope spectrum
-  diagnosis.py        rule-based diagnosis from evidence at the defect frequencies
-scripts/              experiments and figure generation
-tests/                unit tests
-results/phase1/       records.csv, summary.csv, figures (PNG + PDF)
+  bearing.py                 bearing kinematics: FTF, BPFO, BPFI, BSF from geometry and speed
+  datasets/cwru.py           loader for CWRU .mat records (labels, speed, resampling, DE/FE channel)
+  datasets/protocols.py      WDCNN protocol (base paper) and leakage-free fault-size protocol
+  dsp/features.py            time-domain condition indicators
+  dsp/envelope.py            spectral kurtosis, cepstral pre-whitening, squared envelope spectrum
+  dsp/kinematic_features.py  order-normalised envelope evidence at the fault orders
+  diagnosis.py               training-free diagnosis from evidence at the defect frequencies
+  models/wdcnn.py            WDCNN in PyTorch (GPU) + AdaBN
+  models/wdcnn_jax.py        WDCNN in JAX (CPU), architecturally identical
+matlab/verify_phase1.m       independent MATLAB re-computation of Phase 1
+scripts/                     experiments and figures (results are JSON lines -> figures)
+results/phase1, results/repro
 ```
 
-## Phase 1 result (real CWRU data, 64 records)
+## Phase 1 — envelope analysis verified against bearing theory (64 CWRU records)
 
 | Pre-processing | Healthy | Inner race | Outer race | Ball | Overall |
 |---|---|---|---|---|---|
 | Spectral-kurtosis band-pass | 4/4 | 12/16 | 22/28 | 4/16 | 66 % |
 | Cepstral pre-whitening | 4/4 | 12/16 | 24/28 | 4/16 | 69 % |
 
-* Decision thresholds were calibrated on the healthy records only (3 dB above the strongest
-  defect evidence seen on a healthy bearing), so fault records never influenced them.
-* Measured defect frequencies sit within 0.7 % of bearing theory for 39 of 40 detected faults
-  (outer race slightly above theory, inner race slightly below, as expected from slip).
-* Cepstral pre-whitening never reported a *wrong* defect type; its errors are all "missed".
-* Misses concentrate in IR028, OR014@6 and the ball faults. Smith & Randall (2015) also
-  reported that a subset of CWRU records, including most ball faults, are not clearly
-  diagnosable by envelope analysis. This is the motivation for the machine-learning stage.
+Thresholds calibrated on healthy records only. 39 of 40 detected faults sit within 0.7 % of the
+theoretical defect frequency. Misses concentrate in IR028, OR014@6 and the ball faults, in line
+with Smith & Randall (2015).
+
+## Phase 2 — base paper reproduced, then evaluated honestly
+
+Full numbers: `results/repro/summary.md`; figures 5-7 in `results/repro/`.
+
+* **Reproduction (E1-E3).** Same-domain and cross-load results match or exceed the paper; our model
+  is less noise-robust than reported at low SNR (open question: unreported training details and
+  the first-layer kernel, which later work shows the network is very sensitive to).
+* **Leakage-free (E4, fault-size split).** WDCNN falls from ~100 % to ~62 %. The training-free
+  physics rule reaches ~58 % with the opposite strengths (inner/outer race vs ball). A simple
+  fusion reaches ~80 %, but that rule was chosen on these splits, so it is optimistic.
+* **Unseen bearings (E5, fan-end SKF 6203, never used in design).** WDCNN 59 %, hybrid 61 %;
+  with AdaBN 61.5 % vs 64 %. The gain survives but is small: this is the research problem the
+  thesis attacks (learned physics-guided fusion, ball faults).
 
 ## Roadmap
 
 | Phase | Content | Status |
 |---|---|---|
-| 1 | Signal processing core, verified against bearing theory on real data | done |
-| 2 | Machine-learning diagnosis (features + RF/SVM, 1D-CNN), cross-load validation | next |
-| 3 | Prognosis / RUL on NASA IMS run-to-failure data | |
-| 4 | Virtual field layer: sensor emulators, Modbus TCP, OPC UA, MQTT gateway (Docker) | |
-| 5 | Edge node, InfluxDB historian, Grafana SCADA dashboard, alarms | |
-| 6 | Network-impairment experiments (tc netem), end-to-end latency | |
+| 1 | Signal processing core verified against bearing kinematics | done |
+| 2 | WDCNN reproduction, leakage-free evaluation, first hybrid, unseen-bearing test | done (preliminary) |
+| 3 | Learned physics-guided model; Paderborn as second unseen dataset; ablations | next |
+| 4 | Virtual field layer: emulators, Modbus TCP, OPC UA, MQTT gateway (Docker) | |
+| 5 | Edge inference service, InfluxDB historian, Grafana SCADA dashboard, alarms | |
+| 6 | Network-impairment study (tc netem): latency and packet loss vs diagnosis | |
 | 7 | Thesis writing and defence | |
 
 ## References
 
-* R. B. Randall, J. Antoni, "Rolling element bearing diagnostics — A tutorial," MSSP 25(2), 2011.
-* J. Antoni, "The spectral kurtosis: a useful tool for characterising non-stationary signals," MSSP 20(2), 2006.
+* W. Zhang, G. Peng, C. Li, Y. Chen, Z. Zhang, "A new deep learning model for fault diagnosis with
+  good anti-noise and domain adaptation ability on raw vibration signals," *Sensors* 17(2):425, 2017.
+* J. Hendriks, P. Dumond, D. A. Knox, "Towards better benchmarking using the CWRU bearing fault
+  dataset," *Mechanical Systems and Signal Processing* 169:108732, 2022.
 * W. A. Smith, R. B. Randall, "Rolling element bearing diagnostics using the Case Western Reserve
-  University data: A benchmark study," MSSP 64–65, 2015.
+  University data: A benchmark study," *MSSP* 64–65:100–131, 2015.
+* R. B. Randall, J. Antoni, "Rolling element bearing diagnostics — A tutorial," *MSSP* 25(2), 2011.
+* J. Antoni, "The spectral kurtosis: a useful tool for characterising non-stationary signals,"
+  *MSSP* 20(2), 2006.
+* Y. Li, N. Wang, J. Shi, J. Liu, X. Hou, "Revisiting batch normalization for practical domain
+  adaptation" (AdaBN), arXiv:1603.04779, 2016.
 * Case Western Reserve University Bearing Data Center.

@@ -116,3 +116,14 @@ def ses_sk(x: np.ndarray, fs: float, min_bandwidth: float = 400.0) -> tuple[np.n
 
 def ses_cpw(x: np.ndarray, fs: float) -> tuple[np.ndarray, np.ndarray]:
     return squared_envelope_spectrum(cepstral_prewhiten(x), fs)
+
+
+def ses_window(x: np.ndarray, fs: float, nfft: int = 16384) -> tuple[np.ndarray, np.ndarray]:
+    """SES of one short window (e.g. 2048 points): pre-whitened, Hann-tapered, zero-padded.
+
+    Zero-padding to ``nfft`` only interpolates the spectrum (it adds no resolution);
+    it lets peak positions be read between the coarse fs/len(x) bins.
+    """
+    e2 = np.abs(hilbert(cepstral_prewhiten(x))) ** 2
+    e2 = (e2 - e2.mean()) * np.hanning(len(e2))
+    return np.fft.rfftfreq(nfft, 1 / fs), np.abs(np.fft.rfft(e2, nfft))
