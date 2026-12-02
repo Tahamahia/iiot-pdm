@@ -1,6 +1,7 @@
 """Minimal, reproducible training loop (CPU or GPU)."""
 from __future__ import annotations
 
+import os
 import random
 
 import numpy as np
@@ -14,12 +15,28 @@ def set_seed(seed: int) -> None:
     torch.manual_seed(seed)
 
 
+def enable_determinism() -> None:
+    """Make GPU training bit-reproducible for a given seed.
+
+    Seeds alone do not fix GPU results: cuDNN may pick a different convolution algorithm per run
+    (benchmark mode) and some kernels accumulate with atomic adds in a non-deterministic order.
+    This forces deterministic cuDNN algorithms and makes PyTorch raise an error for any operation
+    that has no deterministic implementation. cuBLAS needs a fixed workspace for the same reason;
+    the variable must be set before CUDA is first used, so this runs at the start of every fit.
+    """
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    torch.backends.cudnn.benchmark = False
+    torch.backends.cudnn.deterministic = True
+    torch.use_deterministic_algorithms(True)
+
+
 def device() -> torch.device:
     return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
 def fit(model: nn.Module, x: np.ndarray, y: np.ndarray, epochs: int = 30, batch: int = 64,
         lr: float = 1e-3, seed: int = 0, verbose: bool = False) -> nn.Module:
+    enable_determinism()
     set_seed(seed)
     dev = device()
     model.to(dev)

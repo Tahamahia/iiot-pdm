@@ -20,6 +20,8 @@ def _conv_spec(first_kernel: int):
 
 
 def init(key, n_classes: int = 10, first_kernel: int = 64):
+    """He-normal weights N(0, 2/fan_in), output layer N(0, 1/fan_in), zero biases, BN gamma=1,
+    beta=0: the same initialiser as models/wdcnn.WDCNN.reset_parameters (see its docstring)."""
     params, state = {"conv": [], "fc": []}, {"bn": []}
     keys = jax.random.split(key, 8)
     for i, (co, ci, k, _, _) in enumerate(_conv_spec(first_kernel)):

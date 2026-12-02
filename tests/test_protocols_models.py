@@ -65,3 +65,41 @@ def test_first_kernel_sizes_keep_128_outputs_in_both_backends(k):
     params, state = init(jax.random.PRNGKey(0), n_classes=10, first_kernel=k)
     logits, _ = apply(params, state, np.zeros((3, 2048), np.float32), train=False, first_kernel=k)
     assert logits.shape == (3, 10)
+
+
+def test_both_backends_share_the_initialiser():
+    """Same initial-weight distribution in both backends: He normal std sqrt(2/fan_in),
+    output layer std sqrt(1/fan_in), zero biases (models/wdcnn.py docstring)."""
+    torch = pytest.importorskip("torch")
+    jax = pytest.importorskip("jax")
+    from pdm.models.wdcnn import WDCNN
+    from pdm.models.wdcnn_jax import init
+
+    torch.manual_seed(0)
+    tw = [m for m in WDCNN(10).modules() if isinstance(m, (torch.nn.Conv1d, torch.nn.Linear))]
+    params, _ = init(jax.random.PRNGKey(0), 10)
+    jw = [p["w"] for p in params["conv"] + params["fc"]]
+    jb = [p["b"] for p in params["conv"] + params["fc"]]
+    assert len(tw) == len(jw) == 7
+    for i, (m, w, b) in enumerate(zip(tw, jw, jb)):
+        fan_in = m.weight[0].numel()
+        target = np.sqrt((1.0 if i == 6 else 2.0) / fan_in)
+        assert not m.bias.detach().abs().any() and not np.abs(np.asarray(b)).any()
+        for std in (m.weight.detach().std().item(), float(np.asarray(w).std())):
+            assert abs(std / target - 1) < 0.25, (i, std, target)
+
+
+def test_torch_training_is_reproducible_for_a_seed():
+    """Two fits with the same seed give bit-identical weights (seeded init + deterministic mode)."""
+    torch = pytest.importorskip("torch")
+    from pdm.models.wdcnn import WDCNNClassifier
+
+    rng = np.random.default_rng(0)
+    x = rng.standard_normal((200, 2048)).astype(np.float32)
+    y = rng.integers(0, 4, 200)
+    torch.manual_seed(123)          # global RNG state before the fit must not matter
+    a = WDCNNClassifier(4, epochs=2, seed=5).fit(x, y).model.state_dict()
+    torch.rand(10)
+    b = WDCNNClassifier(4, epochs=2, seed=5).fit(x, y).model.state_dict()
+    for k in a:
+        assert torch.equal(a[k], b[k]), k

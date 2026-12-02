@@ -13,6 +13,16 @@ Architecture exactly as Table 2 of the paper:
 Batch normalisation follows every convolutional and fully-connected layer,
 before the ReLU. The wide first kernel acts as a learned band-pass filter bank
 on the raw signal, which is what gives the network its noise robustness.
+
+Initialisation (identical in models/wdcnn_jax.init, so both backends train the same network):
+He normal weights, w ~ N(0, 2 / fan_in), with fan_in = in_channels x kernel width for a
+convolution or the number of inputs for a dense layer; the output layer uses N(0, 1 / fan_in);
+all biases start at 0, BN at gamma = 1, beta = 0. The paper does not report its initialiser.
+He normal keeps the variance of the activations roughly constant through ReLU layers (each ReLU
+zeroes half the signal, hence the factor 2); the output layer feeds a softmax, not a ReLU, so it
+uses factor 1. This replaces PyTorch's default U(+-1/sqrt(fan_in)) with random biases, which made
+the two backends disagree on E3/E5 (results/repro_torch/diagnostics/FINDINGS.md). The choice was
+made to match the committed JAX reference and the ReLU architecture, not from test results.
 """
 from __future__ import annotations
 
@@ -48,6 +58,17 @@ class WDCNN(nn.Module):
             nn.ReLU(inplace=True),
             nn.Linear(100, n_classes),
         )
+        self.reset_parameters()
+
+    @torch.no_grad()
+    def reset_parameters(self) -> None:
+        """He-normal init, zero biases; output layer N(0, 1/fan_in). See the module docstring."""
+        layers = [m for m in self.modules() if isinstance(m, (nn.Conv1d, nn.Linear))]
+        for m in layers:
+            fan_in = m.weight[0].numel()            # in_ch x kernel (conv) or in_features (fc)
+            gain = 1.0 if m is layers[-1] else 2.0
+            m.weight.normal_(0.0, (gain / fan_in) ** 0.5)
+            m.bias.zero_()
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         if x.dim() == 2:
@@ -82,7 +103,8 @@ class WDCNNClassifier:
         self.nc, self.fk, self.epochs, self.batch, self.lr, self.seed = n_classes, first_kernel, epochs, batch, lr, seed
 
     def fit(self, x, y):
-        from .train import fit
+        from .train import fit, set_seed
+        set_seed(self.seed)  # the initial weights must depend on this run's seed only
         self.model = fit(WDCNN(self.nc, self.fk), x, y, epochs=self.epochs, batch=self.batch,
                          lr=self.lr, seed=self.seed)
         self._state = {k: v.clone() for k, v in self.model.state_dict().items()}
