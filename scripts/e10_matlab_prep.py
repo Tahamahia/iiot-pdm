@@ -116,6 +116,11 @@ def main():
               "gates": [gates[c].astype(int).tolist() for c in conds],
               "mean": [calib[c].mu.tolist() for c in conds], "sd": [calib[c].sd.tolist() for c in conds],
               "threshold": [calib[c].thr for c in conds], "percentile": p1.PERCENTILE}
+    if a.config != "e8":   # 4.2: what MATLAB receives must be the frozen pipeline's numbers
+        fz = json.loads(Path(a.config).read_text())["p1"]
+        assert all(fz["gates"][fz["geometry_key"]][c] == params["gates"][i] for i, c in enumerate(conds)), "gates"
+        assert all(fz["gate_rpm"][c] == cond_rpm[c] for c in conds), "gate speeds"
+        assert all(fz["calibration"][c]["threshold"] == calib[c].thr for c in conds), "thresholds"
     out = Path("results/phase3")
     (out / f"{a.name}_params.json").write_text(json.dumps(params, indent=1, default=lambda v: None if v != v else v))
     with open(out / f"{a.name}_python.csv", "w", newline="") as fh:

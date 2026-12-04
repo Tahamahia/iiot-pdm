@@ -1,0 +1,972 @@
+{
+ "name": "final_test_v1",
+ "frozen_on": "2026-12-05",
+ "code_commit": "84e370abfef7dfadfb58b85bc0e06d85598a7e29",
+ "note": "Frozen under Amendment 2 (results/phase3/NOTES.md). Run once: PDM_UNLOCK_TEST=1 python scripts/final_test.py, only on the project owner's explicit instruction.",
+ "source_sha256": {
+  "src/pdm/p1.py": "22223decee56f891f301febc05c4749350260a342f762084ccbbd577985e7969",
+  "src/pdm/dsp/remedies.py": "2d35b7e9038d342caa5be4511915c345598a1ab15747655be99b2f86995b6f74",
+  "src/pdm/dsp/daes.py": "53fca23bb2c7c3e65cc7cbb2b304c533754a7d62a78b9121c15fcf2089956315",
+  "src/pdm/dsp/envelope.py": "de6574366fbc6bbc1941e72ed2612d6d9cbc6c15f74507dfee892eb52aa6b54e",
+  "src/pdm/diagnosability.py": "f79cdf261a48a6c72018687be55759206eadb0f2543d81b1a9d5d5e1ac3c33cb",
+  "src/pdm/bearing.py": "f396dd878ce06f7be2dd78d567aa5c60fb6a30c715656e23e4f3688abd4b8f7e",
+  "src/pdm/datasets/paderborn.py": "6d6689b1067e33012ace879d1f97964c7e98d76d03d539b033b21617ba330eee",
+  "src/pdm/models/wdcnn.py": "6760b3a76eb26d4b5d41d32fb4406513acfecdd7fdddef1aec990a6c661fcd7d",
+  "src/pdm/models/train.py": "45b204c9294a978f91c183f4c120781957a62c7dbf1797618f800248aa55417e",
+  "scripts/final_test.py": "15a3203a7835009690542a486a93ec343d466b9d200bc5b68258cb842968d65d",
+  "scripts/e9_p2_dev_cv.py": "35a4371b7e52f96971104c0c5d49a9fea7ba65a6812b4e5f27938a4d79c06041",
+  "results/phase1/records.csv": "2d510f6b883465dc31b0a4737a98cd5bf36d0c63c62dde43995ee9a6c91bc979",
+  "configs/paderborn_split.json": "28af8426e255b09e66cc2736741f7a49c7e667fedff3ee04ae88a9dfef20ce38",
+  "configs/paderborn_p2_folds.json": "58241e2852482d6a166cddab9b505d92c885d74db98a2de1038c02529473bfd3"
+ },
+ "model_sha256": {
+  "results/phase3/p2_models/logreg_daes.json": "c46bb04213b5501e6de1ba412d0d723b09a8fef05ff81e08fcdabb95e0f0d294",
+  "results/phase3/p2_models/wdcnn_p2_seed0.pt": "90089061ef816999d1b229298e8c19d80b67869553ca48f515ae4ac1f0ce4bff",
+  "results/phase3/p2_models/wdcnn_p2_seed1.pt": "3945f467fdf08c35573e7597390606721f90079acff8ab994a161f72de29e4b2",
+  "results/phase3/p2_models/wdcnn_p2_seed2.pt": "2859b43691cc13b16e3020497efd6c22df32cafa861a524e7c86ee85d8909dc7"
+ },
+ "calibration_bearings": [
+  "K001",
+  "K002",
+  "K003"
+ ],
+ "test_healthy_bearings": [
+  "K004",
+  "K005",
+  "K006"
+ ],
+ "p1": {
+  "name": "P1 incumbent (R3 + R4 + R5)",
+  "variant": "incumbent",
+  "calibration_method": "incumbent",
+  "geometry": [
+   8,
+   6.75,
+   28.55,
+   0.0
+  ],
+  "geometry_key": "inc",
+  "s_max": 0.002792799522155676,
+  "eps": 0.005628603260193874,
+  "orders": {
+   "BPFI": 4.945709281961471,
+   "BPFO": 3.054290718038529,
+   "2BSF": 3.993202309139262
+  },
+  "T_gate_s": 4.0,
+  "tooth_windows": {
+   "N09_M07_F10": {
+    "BPFI": [
+     {
+      "h": 1,
+      "centre_order": 4.945709281961471,
+      "lo_order": 4.915225236162634,
+      "hi_order": 4.990218388629343,
+      "centre_hz": 74.16336969252443,
+      "lo_hz": 73.70624626908568,
+      "hi_hz": 74.83080587696271
+     },
+     {
+      "h": 2,
+      "centre_order": 9.891418563922942,
+      "lo_order": 9.847122143604722,
+      "hi_order": 9.963765105979233,
+      "centre_hz": 148.32673938504885,
+      "lo_hz": 147.66249253817136,
+      "hi_hz": 149.41161175392543
+     },
+     {
+      "h": 3,
+      "centre_order": 14.837127845884414,
+      "lo_order": 14.779019051046811,
+      "hi_order": 14.937311823329125,
+      "centre_hz": 222.4901090775733,
+      "lo_hz": 221.61873880725707,
+      "hi_hz": 223.99241763088818
+     }
+    ],
+    "BPFO": [
+     {
+      "h": 1,
+      "centre_order": 3.054290718038529,
+      "lo_order": 3.0290890251012126,
+      "hi_order": 3.088153780011114,
+      "centre_hz": 45.80060791209724,
+      "lo_hz": 45.42269599620589,
+      "hi_hz": 46.30840136311013
+     },
+     {
+      "h": 2,
+      "centre_order": 6.108581436077058,
+      "lo_order": 6.074849721481879,
+      "hi_order": 6.159635888742774,
+      "centre_hz": 91.60121582419448,
+      "lo_hz": 91.09539199241179,
+      "hi_hz": 92.36680272622026
+     },
+     {
+      "h": 3,
+      "centre_order": 9.162872154115586,
+      "lo_order": 9.120610417862544,
+      "hi_order": 9.231117997474433,
+      "centre_hz": 137.4018237362917,
+      "lo_hz": 136.76808798861765,
+      "hi_hz": 138.42520408933035
+     }
+    ],
+    "2BSF": [
+     {
+      "h": 1,
+      "centre_order": 3.993202309139262,
+      "lo_order": 3.9653784243589727,
+      "hi_order": 4.0323501319545505,
+      "centre_hz": 59.88005404803824,
+      "lo_hz": 59.462821061706215,
+      "hi_hz": 60.46709511547361
+     },
+     {
+      "h": 2,
+      "centre_order": 7.986404618278524,
+      "lo_order": 7.947428519997399,
+      "hi_order": 8.048028592629647,
+      "centre_hz": 119.76010809607648,
+      "lo_hz": 119.17564212341243,
+      "hi_hz": 120.68419023094722
+     },
+     {
+      "h": 3,
+      "centre_order": 11.979606927417786,
+      "lo_order": 11.929478615635826,
+      "hi_order": 12.063707053304743,
+      "centre_hz": 179.64016214411473,
+      "lo_hz": 178.88846318511867,
+      "hi_hz": 180.90128534642082
+     }
+    ]
+   },
+   "N15_M01_F10": {
+    "BPFI": [
+     {
+      "h": 1,
+      "centre_order": 4.945709281961471,
+      "lo_order": 4.921894264517136,
+      "hi_order": 4.983549360274841,
+      "centre_hz": 123.61006283709995,
+      "lo_hz": 123.01484471267486,
+      "hi_hz": 124.55581483977758
+     },
+     {
+      "h": 2,
+      "centre_order": 9.891418563922942,
+      "lo_order": 9.853791171959223,
+      "hi_order": 9.957096077624731,
+      "centre_hz": 247.2201256741999,
+      "lo_hz": 246.2796894253497,
+      "hi_hz": 248.8616296795552
+     },
+     {
+      "h": 3,
+      "centre_order": 14.837127845884414,
+      "lo_order": 14.785688079401313,
+      "hi_order": 14.930642794974624,
+      "centre_hz": 370.83018851129987,
+      "lo_hz": 369.5445341380246,
+      "hi_hz": 373.1674445193329
+     }
+    ],
+    "BPFO": [
+     {
+      "h": 1,
+      "centre_order": 3.054290718038529,
+      "lo_order": 3.0357580534557145,
+      "hi_order": 3.081484751656612,
+      "centre_hz": 76.33709263027703,
+      "lo_hz": 75.87389843445644,
+      "hi_hz": 77.01676383872952
+     },
+     {
+      "h": 2,
+      "centre_order": 6.108581436077058,
+      "lo_order": 6.081518749836381,
+      "hi_order": 6.152966860388272,
+      "centre_hz": 152.67418526055405,
+      "lo_hz": 151.99779686891287,
+      "hi_hz": 153.78352767745903
+     },
+     {
+      "h": 3,
+      "centre_order": 9.162872154115586,
+      "lo_order": 9.127279446217045,
+      "hi_order": 9.224448969119932,
+      "centre_hz": 229.01127789083105,
+      "lo_hz": 228.12169530336925,
+      "hi_hz": 230.55029151618854
+     }
+    ],
+    "2BSF": [
+     {
+      "h": 1,
+      "centre_order": 3.993202309139262,
+      "lo_order": 3.9720474527134746,
+      "hi_order": 4.025681103600048,
+      "centre_hz": 99.80368036476959,
+      "lo_hz": 99.27494869393747,
+      "hi_hz": 100.61543568545007
+     },
+     {
+      "h": 2,
+      "centre_order": 7.986404618278524,
+      "lo_order": 7.954097548351902,
+      "hi_order": 8.041359564275146,
+      "centre_hz": 199.60736072953918,
+      "lo_hz": 198.79989738787495,
+      "hi_hz": 200.98087137090016
+     },
+     {
+      "h": 3,
+      "centre_order": 11.979606927417786,
+      "lo_order": 11.936147643990328,
+      "hi_order": 12.057038024950241,
+      "centre_hz": 299.41104109430876,
+      "lo_hz": 298.32484608181244,
+      "hi_hz": 301.3463070563502
+     }
+    ]
+   },
+   "N15_M07_F04": {
+    "BPFI": [
+     {
+      "h": 1,
+      "centre_order": 4.945709281961471,
+      "lo_order": 4.921894202092236,
+      "hi_order": 4.983549422699741,
+      "centre_hz": 123.60929141122405,
+      "lo_hz": 123.01407544123676,
+      "hi_hz": 124.5550390718515
+     },
+     {
+      "h": 2,
+      "centre_order": 9.891418563922942,
+      "lo_order": 9.853791109534324,
+      "hi_order": 9.95709614004963,
+      "centre_hz": 247.2185828224481,
+      "lo_hz": 246.27815088247354,
+      "hi_hz": 248.860078143703
+     },
+     {
+      "h": 3,
+      "centre_order": 14.837127845884414,
+      "lo_order": 14.785688016976414,
+      "hi_order": 14.930642857399523,
+      "centre_hz": 370.82787423367216,
+      "lo_hz": 369.54222632371034,
+      "hi_hz": 373.1651172155546
+     }
+    ],
+    "BPFO": [
+     {
+      "h": 1,
+      "centre_order": 3.054290718038529,
+      "lo_order": 3.0357579910308155,
+      "hi_order": 3.081484814081511,
+      "centre_hz": 76.33661622562845,
+      "lo_hz": 75.87342336031054,
+      "hi_hz": 77.01628475258818
+     },
+     {
+      "h": 2,
+      "centre_order": 6.108581436077058,
+      "lo_order": 6.0815186874114815,
+      "hi_order": 6.152966922813172,
+      "centre_hz": 152.6732324512569,
+      "lo_hz": 151.99684672062105,
+      "hi_hz": 153.78256950517638
+     },
+     {
+      "h": 3,
+      "centre_order": 9.162872154115586,
+      "lo_order": 9.127279383792146,
+      "hi_order": 9.22444903154483,
+      "centre_hz": 229.00984867688533,
+      "lo_hz": 228.12027008093156,
+      "hi_hz": 230.54885425776453
+     }
+    ],
+    "2BSF": [
+     {
+      "h": 1,
+      "centre_order": 3.993202309139262,
+      "lo_order": 3.9720473902885756,
+      "hi_order": 4.025681166024948,
+      "centre_hz": 99.80305750980312,
+      "lo_hz": 99.27432757848007,
+      "hi_hz": 100.61480932468011
+     },
+     {
+      "h": 2,
+      "centre_order": 7.986404618278524,
+      "lo_order": 7.954097485927002,
+      "hi_order": 8.041359626700045,
+      "centre_hz": 199.60611501960625,
+      "lo_hz": 198.7986551569601,
+      "hi_hz": 200.97961864936022
+     },
+     {
+      "h": 3,
+      "centre_order": 11.979606927417786,
+      "lo_order": 11.936147581565429,
+      "hi_order": 12.05703808737514,
+      "centre_hz": 299.4091725294094,
+      "lo_hz": 298.3229827354402,
+      "hi_hz": 301.3444279740403
+     }
+    ]
+   },
+   "N15_M07_F10": {
+    "BPFI": [
+     {
+      "h": 1,
+      "centre_order": 4.945709281961471,
+      "lo_order": 4.921894213577229,
+      "hi_order": 4.9835494112147485,
+      "centre_hz": 123.60943333816229,
+      "lo_hz": 123.01421697180155,
+      "hi_hz": 124.55518179764016
+     },
+     {
+      "h": 2,
+      "centre_order": 9.891418563922942,
+      "lo_order": 9.853791121019317,
+      "hi_order": 9.957096128564638,
+      "centre_hz": 247.21886667632458,
+      "lo_hz": 246.27843394360306,
+      "hi_hz": 248.86036359528035
+     },
+     {
+      "h": 3,
+      "centre_order": 14.837127845884414,
+      "lo_order": 14.785688028461406,
+      "hi_order": 14.93064284591453,
+      "centre_hz": 370.8283000144869,
+      "lo_hz": 369.54265091540464,
+      "hi_hz": 373.1655453929206
+     }
+    ],
+    "BPFO": [
+     {
+      "h": 1,
+      "centre_order": 3.054290718038529,
+      "lo_order": 3.035758002515807,
+      "hi_order": 3.0814848025965196,
+      "centre_hz": 76.33670387455916,
+      "lo_hz": 75.87351076445535,
+      "hi_hz": 77.01637289485994
+     },
+     {
+      "h": 2,
+      "centre_order": 6.108581436077058,
+      "lo_order": 6.081518698896474,
+      "hi_order": 6.152966911328179,
+      "centre_hz": 152.67340774911833,
+      "lo_hz": 151.9970215289107,
+      "hi_hz": 153.78274578971988
+     },
+     {
+      "h": 3,
+      "centre_order": 9.162872154115586,
+      "lo_order": 9.127279395277139,
+      "hi_order": 9.224449020059838,
+      "centre_hz": 229.01011162367746,
+      "lo_hz": 228.120532293366,
+      "hi_hz": 230.54911868457978
+     }
+    ],
+    "2BSF": [
+     {
+      "h": 1,
+      "centre_order": 3.993202309139262,
+      "lo_order": 3.972047401773567,
+      "hi_order": 4.025681154539956,
+      "centre_hz": 99.80317210266438,
+      "lo_hz": 99.27444185130642,
+      "hi_hz": 100.61492456253912
+     },
+     {
+      "h": 2,
+      "centre_order": 7.986404618278524,
+      "lo_order": 7.954097497411994,
+      "hi_order": 8.041359615215052,
+      "centre_hz": 199.60634420532875,
+      "lo_hz": 198.79888370261287,
+      "hi_hz": 200.97984912507823
+     },
+     {
+      "h": 3,
+      "centre_order": 11.979606927417786,
+      "lo_order": 11.936147593050421,
+      "hi_order": 12.057038075890148,
+      "centre_hz": 299.4095163079931,
+      "lo_hz": 298.3233255539193,
+      "hi_hz": 301.3447736876173
+     }
+    ]
+   }
+  },
+  "fixed_lines_hz": [
+   42.24,
+   47.36,
+   52.49,
+   57.62,
+   94.73,
+   99.85,
+   105.22,
+   110.35,
+   147.22,
+   152.59,
+   157.71,
+   194.58,
+   199.95,
+   205.08,
+   210.21,
+   247.31,
+   252.44,
+   257.57,
+   262.7,
+   299.8,
+   304.93,
+   305.18,
+   310.06,
+   315.19,
+   352.54,
+   357.67,
+   367.92
+  ],
+  "gate_rpm": {
+   "N09_M07_F10": 899.7298320346624,
+   "N15_M01_F10": 1499.6036660053273,
+   "N15_M07_F04": 1499.5943072763937,
+   "N15_M07_F10": 1499.5960290954108
+  },
+  "gates": {
+   "inc": {
+    "N09_M07_F10": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "N15_M01_F10": [
+     [
+      1,
+      0,
+      1
+     ],
+     [
+      1,
+      0,
+      1
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "N15_M07_F04": [
+     [
+      1,
+      0,
+      1
+     ],
+     [
+      1,
+      0,
+      1
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "N15_M07_F10": [
+     [
+      1,
+      0,
+      1
+     ],
+     [
+      1,
+      0,
+      1
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  "calibration": {
+   "N09_M07_F10": {
+    "mean": [
+     0.7583789957103488,
+     0.43857441454678203,
+     NaN
+    ],
+    "sd": [
+     0.15228488021846942,
+     0.2240843873805428,
+     NaN
+    ],
+    "threshold": 2.233256345645231,
+    "n": 36
+   },
+   "N15_M01_F10": {
+    "mean": [
+     0.6788679534889077,
+     0.40790072399283245,
+     NaN
+    ],
+    "sd": [
+     0.22543912180774292,
+     0.2161189699229185,
+     NaN
+    ],
+    "threshold": 2.2209824073526434,
+    "n": 36
+   },
+   "N15_M07_F04": {
+    "mean": [
+     0.636718864075048,
+     0.4657599110094101,
+     NaN
+    ],
+    "sd": [
+     0.21096404433020405,
+     0.21350113670252774,
+     NaN
+    ],
+    "threshold": 2.4813133525120223,
+    "n": 36
+   },
+   "N15_M07_F10": {
+    "mean": [
+     0.5769643316237493,
+     0.5027386647892658,
+     NaN
+    ],
+    "sd": [
+     0.17249508136640126,
+     0.1873084122592592,
+     NaN
+    ],
+    "threshold": 2.2591155175596707,
+    "n": 36
+   }
+  },
+  "calibration_records": "K001-K003 measurements 1..12 (144 records), per condition",
+  "decision": "max z > threshold of the record's condition -> 1 + argmax z (1 inner, 2 outer, 3 ball), else healthy"
+ },
+ "p1_secondary": {
+  "label": "uses the knowledge that K004-K006 are healthy",
+  "recipe": "per-condition mean, population SD + 1e-6 and 99th percentile (numpy linear) of the incumbent max z, recomputed with pdm.p1.calibrate_conditions on K004-K006 measurements 1..12; fixed lines, gate speeds, gate tables, geometry and s_max / eps stay frozen; evaluated on K004-K006 measurements 13..20 and all faulty test records; always reported after the primary"
+ },
+ "p2": {
+  "logreg": {
+   "file": "results/phase3/p2_models/logreg_daes.json",
+   "features": 18,
+   "rule": "argmax of standardised features x coef + intercept"
+  },
+  "wdcnn": {
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "files": [
+    "results/phase3/p2_models/wdcnn_p2_seed0.pt",
+    "results/phase3/p2_models/wdcnn_p2_seed1.pt",
+    "results/phase3/p2_models/wdcnn_p2_seed2.pt"
+   ],
+   "input_fs_hz": 64000,
+   "resample_poly": [
+    3,
+    16
+   ],
+   "fs_hz": 12000,
+   "window": 2048,
+   "record_rule": "majority vote of non-overlapping windows"
+  },
+  "ensemble": null
+ },
+ "reporting": {
+  "headline": "P1 primary, per-record 3-class balanced accuracy",
+  "metrics": [
+   "balanced accuracy (mean over classes of mean per-bearing accuracy)",
+   "recall per class",
+   "recall per condition",
+   "accuracy per bearing",
+   "confusion matrices",
+   "95 % bearing-bootstrap interval, 20 000 resamples, seed 0, bearings resampled within class",
+   "C3: groups of 5 consecutive measurements (primary only)"
+  ],
+  "ball": "not diagnosable on the 6203 (2BSF gated at every condition); never a true class; counted wrong if predicted",
+  "order": [
+   "P1 primary",
+   "P1 primary C3",
+   "P1 secondary",
+   "P2 LogReg_DAES",
+   "P2 WDCNN per seed / pooled"
+  ]
+ },
+ "dev_reference": {
+  "p1": {
+   "lohbo": {
+    "balanced_acc": 0.6202314814814814,
+    "recall": {
+     "0": 0.8249999999999998,
+     "1": 0.40166666666666667,
+     "2": 0.6340277777777777
+    },
+    "per_bearing": {
+     "K001": 0.9375,
+     "K002": 0.5499999999999999,
+     "K003": 0.9875,
+     "KA01": 1.0,
+     "KA03": 0.5583333333333333,
+     "KA05": 0.26666666666666666,
+     "KA06": 0.7749999999999999,
+     "KA07": 0.4541666666666666,
+     "KA09": 0.75,
+     "KI01": 1.0,
+     "KI03": 0.0875,
+     "KI05": 0.25833333333333336,
+     "KI07": 0.2916666666666667,
+     "KI08": 0.37083333333333335
+    },
+    "per_condition": {
+     "N09_M07_F10": {
+      "0": 0.85,
+      "1": 0.24666666666666667,
+      "2": 0.28055555555555556,
+      "balanced": 0.459074074074074
+     },
+     "N15_M01_F10": {
+      "0": 0.7833333333333333,
+      "1": 0.4766666666666667,
+      "2": 0.75,
+      "balanced": 0.6699999999999999
+     },
+     "N15_M07_F04": {
+      "0": 0.8166666666666668,
+      "1": 0.39333333333333337,
+      "2": 0.6472222222222223,
+      "balanced": 0.6190740740740742
+     },
+     "N15_M07_F10": {
+      "0": 0.85,
+      "1": 0.49000000000000005,
+      "2": 0.8583333333333334,
+      "balanced": 0.7327777777777778
+     }
+    },
+    "confusion": [
+     [
+      198.0,
+      32.0,
+      10.0,
+      0.0
+     ],
+     [
+      211.33333333333496,
+      160.66666666666686,
+      27.999999999999968,
+      0.0
+     ],
+     [
+      163.3333333333336,
+      12.333333333333337,
+      304.3333333333335,
+      0.0
+     ]
+    ],
+    "n_rows": 2880,
+    "bootstrap": {
+     "point": 0.6202314814814814,
+     "lo": 0.49101620370370364,
+     "hi": 0.7562523148148147,
+     "n_resamples": 20000,
+     "seed": 0
+    }
+   },
+   "lohbo_c3": {
+    "balanced_acc": 0.6273148148148149,
+    "recall": {
+     "0": 0.8333333333333334,
+     "1": 0.39583333333333337,
+     "2": 0.6527777777777778
+    },
+    "per_bearing": {
+     "K001": 1.0,
+     "K002": 0.5,
+     "K003": 1.0,
+     "KA01": 1.0,
+     "KA03": 0.6875,
+     "KA05": 0.25,
+     "KA06": 0.7708333333333333,
+     "KA07": 0.45833333333333337,
+     "KA09": 0.75,
+     "KI01": 1.0,
+     "KI03": 0.041666666666666664,
+     "KI05": 0.25,
+     "KI07": 0.3125,
+     "KI08": 0.375
+    },
+    "per_condition": {
+     "N09_M07_F10": {
+      "0": 0.9166666666666666,
+      "1": 0.2,
+      "2": 0.2222222222222222,
+      "balanced": 0.44629629629629636
+     },
+     "N15_M01_F10": {
+      "0": 0.75,
+      "1": 0.4833333333333333,
+      "2": 0.8055555555555557,
+      "balanced": 0.6796296296296297
+     },
+     "N15_M07_F04": {
+      "0": 0.75,
+      "1": 0.4166666666666667,
+      "2": 0.6527777777777778,
+      "balanced": 0.6064814814814815
+     },
+     "N15_M07_F10": {
+      "0": 0.9166666666666666,
+      "1": 0.4833333333333333,
+      "2": 0.9305555555555557,
+      "balanced": 0.7768518518518519
+     }
+    },
+    "confusion": [
+     [
+      40.0,
+      7.0,
+      1.0,
+      0.0
+     ],
+     [
+      44.33333333333337,
+      31.66666666666662,
+      4.0,
+      0.0
+     ],
+     [
+      32.66666666666662,
+      0.6666666666666666,
+      62.666666666666835,
+      0.0
+     ]
+    ],
+    "n_rows": 576,
+    "bootstrap": {
+     "point": 0.6273148148148149,
+     "lo": 0.4842592592592592,
+     "hi": 0.7703703703703703,
+     "n_resamples": 20000,
+     "seed": 0
+    }
+   },
+   "commissioning": {
+    "balanced_acc": 0.6202777777777778,
+    "recall": {
+     "0": 0.9583333333333334,
+     "1": 0.31500000000000006,
+     "2": 0.5875
+    },
+    "per_bearing": {
+     "K001": 1.0,
+     "K002": 0.875,
+     "K003": 1.0,
+     "KA01": 1.0,
+     "KA03": 0.45000000000000007,
+     "KA05": 0.1625,
+     "KA06": 0.75,
+     "KA07": 0.425,
+     "KA09": 0.7375,
+     "KI01": 1.0,
+     "KI03": 0.0,
+     "KI05": 0.125,
+     "KI07": 0.175,
+     "KI08": 0.275
+    },
+    "per_condition": {
+     "N09_M07_F10": {
+      "0": 1.0,
+      "1": 0.22000000000000003,
+      "2": 0.20000000000000004,
+      "balanced": 0.47333333333333333
+     },
+     "N15_M01_F10": {
+      "0": 0.9166666666666666,
+      "1": 0.37,
+      "2": 0.7083333333333334,
+      "balanced": 0.665
+     },
+     "N15_M07_F04": {
+      "0": 0.9166666666666666,
+      "1": 0.26,
+      "2": 0.6166666666666667,
+      "balanced": 0.5977777777777779
+     },
+     "N15_M07_F10": {
+      "0": 1.0,
+      "1": 0.41000000000000003,
+      "2": 0.8250000000000001,
+      "balanced": 0.7450000000000001
+     }
+    },
+    "confusion": [
+     [
+      92.0,
+      3.0,
+      1.0,
+      0.0
+     ],
+     [
+      255.0,
+      126.0,
+      19.0,
+      0.0
+     ],
+     [
+      196.0,
+      2.0,
+      282.0,
+      0.0
+     ]
+    ],
+    "n_rows": 976,
+    "bootstrap": {
+     "point": 0.6202777777777778,
+     "lo": 0.5034722222222222,
+     "hi": 0.7569444444444445,
+     "n_resamples": 20000,
+     "seed": 0
+    }
+   }
+  },
+  "p2_cv_mean": {
+   "LogReg_DAES": 0.6749999999999999,
+   "WDCNN (mean over seeds of the per-seed score)": 0.6143518518518518,
+   "WDCNN seed-averaged probability": 0.6097222222222222,
+   "C4 ensemble": 0.6666666666666665
+  },
+  "p2_bootstrap": {
+   "P1 E8 R3+R4+R5 (dev, E8 protocol)": {
+    "point": 0.6202777777777778,
+    "lo": 0.5034722222222222,
+    "hi": 0.7569444444444445,
+    "n_resamples": 20000,
+    "seed": 0,
+    "bearings_per_class": [
+     3,
+     5,
+     6
+    ]
+   },
+   "P2 LogReg_DAES (held-out bearings)": {
+    "point": 0.6751388888888888,
+    "lo": 0.45805208333333325,
+    "hi": 0.8508333333333334,
+    "n_resamples": 20000,
+    "seed": 0,
+    "bearings_per_class": [
+     3,
+     5,
+     6
+    ]
+   },
+   "P2 WDCNN, seeds 0-2 pooled (held-out bearings)": {
+    "point": 0.635787037037037,
+    "lo": 0.40333217592592596,
+    "hi": 0.8361111111111111,
+    "n_resamples": 20000,
+    "seed": 0,
+    "bearings_per_class": [
+     3,
+     5,
+     6
+    ]
+   }
+  },
+  "adoption": {
+   "rows": [
+    {
+     "variant": "C1",
+     "d_balanced_pp": -6.3009259259259265,
+     "d_healthy_pp": 7.083333333333353,
+     "rule_balanced": false,
+     "rule_healthy": false,
+     "qualifies": false
+    },
+    {
+     "variant": "C2",
+     "d_balanced_pp": -5.949074074074079,
+     "d_healthy_pp": 8.333333333333337,
+     "rule_balanced": false,
+     "rule_healthy": false,
+     "qualifies": false
+    },
+    {
+     "variant": "C5",
+     "d_balanced_pp": -11.796296296296294,
+     "d_healthy_pp": 3.333333333333355,
+     "rule_balanced": false,
+     "rule_healthy": false,
+     "qualifies": false
+    },
+    {
+     "variant": "C1 + C2",
+     "d_balanced_pp": -7.560185185185175,
+     "d_healthy_pp": 15.833333333333355,
+     "rule_balanced": false,
+     "rule_healthy": false,
+     "qualifies": false
+    },
+    {
+     "variant": "C1 + C5",
+     "d_balanced_pp": -14.398148148148143,
+     "d_healthy_pp": 15.416666666666679,
+     "rule_balanced": false,
+     "rule_healthy": false,
+     "qualifies": false
+    }
+   ],
+   "adopted": "incumbent"
+  },
+  "c4": {
+   "cv_mean": {
+    "LogReg_DAES": 0.6749999999999999,
+    "WDCNN (mean over seeds of the per-seed score)": 0.6143518518518518,
+    "WDCNN seed-averaged probability": 0.6097222222222222,
+    "C4 ensemble": 0.6666666666666665
+   },
+   "best_single": 0.6749999999999999,
+   "adopted": false
+  }
+ }
+}
