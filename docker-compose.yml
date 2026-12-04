@@ -1,12 +1,16 @@
 # Phase 4 virtual field layer (docs/architecture.md).
 #   1. copy .env.example to .env and set PDM_MQTT_PASSWORD
 #   2. docker compose up --build
-# Data are mounted read-only from ./data (CWRU, Paderborn dev bearings; never the test split).
+# Data are mounted read-only: the CWRU mirror and data/paderborn (only dev bearings are replayed;
+# pdm.field.plant refuses test bearings).
 x-pdm: &pdm
   build: .
   image: pdm-field:latest
   volumes:
-    - ./data:/app/data:ro
+    # data/cwru is a junction (Windows) or symlink to the mirror, which a container cannot follow:
+    # mount the mirror itself (override with PDM_CWRU_DIR in .env)
+    - ${PDM_CWRU_DIR:-./data/cwru_mirror/Data}:/app/data/cwru:ro
+    - ./data/paderborn:/app/data/paderborn:ro
     - ./configs:/app/configs:ro
   environment: &pdm-env
     PDM_MQTT_HOST: broker
@@ -22,7 +26,8 @@ services:
     environment:
       PDM_MQTT_PASSWORD: ${PDM_MQTT_PASSWORD:?set PDM_MQTT_PASSWORD in .env}
     # the password file is created at start from the environment (never committed)
-    entrypoint: ["/bin/sh", "-c", "mosquitto_passwd -b -c /mosquitto/passwd pdm \"$$PDM_MQTT_PASSWORD\" && chmod 0700 /mosquitto/passwd && exec mosquitto -c /mosquitto/config/mosquitto.conf"]
+    # (re)created at every start, owned by the mosquitto user that the broker drops privileges to
+    entrypoint: ["/bin/sh", "-c", "rm -f /mosquitto/passwd && mosquitto_passwd -b -c /mosquitto/passwd pdm \"$$PDM_MQTT_PASSWORD\" && chown mosquitto:mosquitto /mosquitto/passwd && chmod 0700 /mosquitto/passwd && exec mosquitto -c /mosquitto/config/mosquitto.conf"]
     volumes:
       - ./docker/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
     ports: ["1883:1883"]

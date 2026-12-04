@@ -122,3 +122,10 @@ Security: `None` this round. The configuration already has the certificate and k
   every role. Tests do not need Docker, so pytest runs anywhere.
 * **Native broker = amqtt (pure Python, in `.venv`):** nothing is installed system-wide. Mosquitto
   2 with password authentication is the broker in Docker.
+* **Docker details:** the broker's password file is written at every start from `PDM_MQTT_PASSWORD`
+  (`.env`, git-ignored) and owned by the `mosquitto` user; anonymous clients are refused. The CWRU
+  mirror is mounted directly (`PDM_CWRU_DIR`), because `data/cwru` is a Windows junction that a
+  container cannot follow. The gateway re-subscribes to OPC UA every 2 s until the M2 controller
+  answers, so start order does not matter. Dependencies sit in their own image layer, so a code
+  change rebuilds in seconds. Check: `scripts/phase4_docker_check.py` ->
+  `results/phase4/docker_check.md`.

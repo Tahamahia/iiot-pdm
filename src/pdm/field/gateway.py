@@ -102,7 +102,7 @@ class Gateway:
         self.record = record
         self.lock = threading.Lock()
         self.log = open(log_path, "w") if log_path else None
-        self.ctx_count = {"modbus_ok": 0, "modbus_bad": 0, "opcua_updates": 0}
+        self.ctx_count = {"modbus_ok": 0, "modbus_bad": 0, "opcua_updates": 0, "opcua_errors": 0}
         from .node import mqtt_client
         self.cli = mqtt_client(plant, f"gateway-{os.getpid()}")
         self.cli.on_message = self._on_message
@@ -125,7 +125,7 @@ class Gateway:
         from pymodbus.client import AsyncModbusTcpClient
         cfg = self.plant["assets"][asset]["controller"]
         host = os.environ.get("PDM_MODBUS_HOST", cfg["host"])
-        cli = AsyncModbusTcpClient(host, port=cfg["port"])
+        cli = AsyncModbusTcpClient(host, port=int(os.environ.get("PDM_MODBUS_PORT", cfg["port"])))
         await cli.connect()
         period = 1.0 / cfg.get("update_hz", 10)
         last = {}
@@ -168,15 +168,25 @@ class Gateway:
                 gw.publish_value(asset, name, val, OPCUA_VARS[name][1], ts_ns, q)
                 gw.ctx_count["opcua_updates"] += 1
 
-        async with Client(endpoint) as client:
-            idx = await client.get_namespace_index(OPCUA_NS)
-            drive = await client.nodes.objects.get_child([f"{idx}:Plant", f"{idx}:Line1", f"{idx}:{asset}", f"{idx}:Drive"])
-            nodes = {n: await drive.get_child(f"{idx}:{n}") for n in OPCUA_VARS}
-            names = {v.nodeid: k for k, v in nodes.items()}
-            sub = await client.create_subscription(100, Handler())
-            await sub.subscribe_data_change(list(nodes.values()))
-            await stop.wait()
-            await sub.delete()
+        names = {}
+        while not stop.is_set():                      # (re)connect: the server may start later or restart
+            try:
+                async with Client(endpoint) as client:
+                    idx = await client.get_namespace_index(OPCUA_NS)
+                    drive = await client.nodes.objects.get_child(
+                        [f"{idx}:Plant", f"{idx}:Line1", f"{idx}:{asset}", f"{idx}:Drive"])
+                    nodes = {n: await drive.get_child(f"{idx}:{n}") for n in OPCUA_VARS}
+                    names.clear(); names.update({v.nodeid: k for k, v in nodes.items()})
+                    sub = await client.create_subscription(100, Handler())
+                    await sub.subscribe_data_change(list(nodes.values()))
+                    while not stop.is_set():
+                        await asyncio.sleep(1.0)
+                        await client.check_connection()
+                    await sub.delete()
+            except Exception as e:                    # noqa: BLE001 - not reachable or lost: retry
+                self.ctx_count["opcua_errors"] += 1
+                print(f"OPC UA {endpoint}: {type(e).__name__}: {e}; retrying in 2 s", flush=True)
+                await asyncio.sleep(2.0)
 
     def summary(self) -> dict:
         with self.lock:

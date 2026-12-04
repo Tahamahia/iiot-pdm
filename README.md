@@ -143,8 +143,12 @@ Native validation (amqtt broker):
 * effective sample rate −0.4 ppm, p99 latency 2.0 ms;
 * 64 simultaneous 64 kHz nodes ran in real time (the limit was not reached).
 
-Docker Compose with Mosquitto 2 and password authentication is provided (`docker compose up
---build`).
+Docker Compose with Mosquitto 2 and password authentication (`docker compose up --build`;
+`results/phase4/docker_check.md`), 120 s checked from the host:
+* anonymous and wrong-password connections are refused;
+* 1200 blocks per node arrived bit-exact, with no gap, duplicate or reordering;
+* gateway latency p99 1.4 ms (M1) and 1.0 ms (M2), no lost block;
+* Modbus 1597 good reads / 0 bad, 4954 OPC UA data changes, every drive tag on the UNS.
 
 | Phase | Content | Status |
 |---|---|---|
@@ -153,7 +157,7 @@ Docker Compose with Mosquitto 2 and password authentication is provided (`docker
 | 3a | DAES representation, harmonic detector ablation, decision interval (CWRU dev only) | done |
 | 3b | Paderborn: data, locked test split, E7 and E8 on the dev split, frozen test configuration proposed | dev results in, awaiting review |
 | 3c | Final Paderborn test run (once, on the project owner's instruction) | |
-| 4 | Virtual field layer: emulators, Modbus TCP, OPC UA, MQTT gateway (Docker) | native run validated; Docker run pending |
+| 4 | Virtual field layer: emulators, Modbus TCP, OPC UA, MQTT gateway (Docker) | native and Docker runs validated |
 | 5 | Edge inference service, InfluxDB historian, Grafana SCADA dashboard, alarms | |
 | 6 | Network-impairment study (tc netem): latency and packet loss vs diagnosis | |
 | 7 | Thesis writing and defence | |

@@ -1,0 +1,10 @@
+# build context: only pyproject, README and src are copied (Dockerfile); data/ is mounted
+data/
+.venv/
+results/
+matlab/
+.git/
+.env
+**/__pycache__/
+*.egg-info/
+.pytest_cache/
