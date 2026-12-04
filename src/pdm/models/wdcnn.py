@@ -76,24 +76,51 @@ class WDCNN(nn.Module):
         return self.classifier(self.features(x))
 
 
+class _StopForward(Exception):
+    pass
+
+
 @torch.no_grad()
 def adapt_bn(model: nn.Module, x_target: torch.Tensor, batch: int = 500) -> None:
-    """AdaBN (Li et al. 2016), as used in the base paper for domain adaptation.
+    """Exact AdaBN (Li et al. 2016), as used in the base paper for domain adaptation.
 
-    Re-estimates every BatchNorm layer's mean/variance on *unlabelled* target-domain
-    data while keeping all learned weights fixed: the normalisation statistics move
-    from the training load to the test load.
+    Replaces every BatchNorm layer's mean and variance with the exact statistics of its input
+    over the whole unlabelled target set, keeping all learned weights fixed: the normalisation
+    moves from the training domain to the target domain. Zhang et al. (2017) note that this needs
+    statistical knowledge of the whole test data.
+
+    Layer by layer, in network order: for BN layer k, the whole target set is run through the
+    network in eval mode, with layers 1..k-1 already adapted, and the input of layer k is
+    accumulated in streaming batches as a per-channel sum and sum of squares (over samples, and
+    over positions for convolutional layers; float64). Then mean = sum / n and
+    var = sumsq / n - mean^2 (the population variance of that input). Batches are taken in order
+    without shuffling; `batch` only limits memory, the result does not depend on it.
     """
     bns = [m for m in model.modules() if isinstance(m, nn.BatchNorm1d)]
-    for bn in bns:
-        bn.reset_running_stats()
-        bn.momentum = None  # cumulative moving average over all target batches
-    model.train()
-    # shuffle so every batch mixes all classes (class-sorted batches underestimate the variance)
-    x_target = x_target[torch.randperm(len(x_target), generator=torch.Generator().manual_seed(0))]
-    for i in range(0, len(x_target), batch):
-        model(x_target[i:i + batch])
     model.eval()
+    for bn in bns:
+        acc = {}
+
+        def grab(mod, inp, acc=acc):
+            h = inp[0].double()
+            dims = (0, 2) if h.dim() == 3 else (0,)
+            acc["s"] = acc.get("s", 0) + h.sum(dims)
+            acc["q"] = acc.get("q", 0) + (h * h).sum(dims)
+            acc["n"] = acc.get("n", 0) + h.numel() // h.shape[1]
+            raise _StopForward      # the rest of the network is not needed for this layer
+
+        hook = bn.register_forward_pre_hook(grab)
+        try:
+            for i in range(0, len(x_target), batch):
+                try:
+                    model(x_target[i:i + batch])
+                except _StopForward:
+                    pass
+        finally:
+            hook.remove()
+        mean = acc["s"] / acc["n"]
+        bn.running_mean.copy_(mean.to(bn.running_mean.dtype))
+        bn.running_var.copy_((acc["q"] / acc["n"] - mean * mean).to(bn.running_var.dtype))
 
 
 class WDCNNClassifier:

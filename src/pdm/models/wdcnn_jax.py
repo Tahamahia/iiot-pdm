@@ -47,13 +47,16 @@ def _bn(x, p, s, axes, train, eps=1e-5):
     return xn * p["g"].reshape(shape) + p["beta"].reshape(shape), (mean, var)
 
 
-def apply(params, state, x, train: bool, first_kernel: int = 64):
-    """Returns logits and the batch statistics of every BN layer."""
+def apply(params, state, x, train: bool, first_kernel: int = 64, bn_inputs: list | None = None):
+    """Returns logits and the batch statistics of every BN layer.
+    If bn_inputs is a list, the input of every BN layer is appended to it (used by AdaBN)."""
     h = x[:, None, :]
     stats = []
     for p, s, (_, _, _, stride, pad) in zip(params["conv"], state["bn"][:5], _conv_spec(first_kernel)):
         h = jax.lax.conv_general_dilated(h, p["w"], (stride,), [pad], dimension_numbers=("NCH", "OIH", "NCH"))
         h = h + p["b"][None, :, None]
+        if bn_inputs is not None:
+            bn_inputs.append(h)
         h, st = _bn(h, p, s, (0, 2), train)
         stats.append(st)
         h = jax.nn.relu(h)
@@ -62,6 +65,8 @@ def apply(params, state, x, train: bool, first_kernel: int = 64):
     h = h.reshape(h.shape[0], -1)
     p = params["fc"][0]
     h = h @ p["w"] + p["b"]
+    if bn_inputs is not None:
+        bn_inputs.append(h)
     h, st = _bn(h, p, state["bn"][5], (0,), train)
     stats.append(st)
     h = jax.nn.relu(h)
@@ -98,9 +103,35 @@ def _logits_eval(params, state, x, fk):
     return apply(params, state, x, False, fk)[0]
 
 
-@partial(jax.jit, static_argnames=("fk",))
-def _batch_stats(params, state, x, fk):
-    return apply(params, state, x, True, fk)[1]
+@partial(jax.jit, static_argnames=("fk", "k"))
+def _bn_input_moments(params, state, x, fk, k):
+    """Per-channel sum and sum of squares of the input of BN layer k (eval mode), over samples
+    and, for convolutional layers, positions; plus the number of values per channel."""
+    ins = []
+    apply(params, state, x, False, fk, bn_inputs=ins)
+    h = ins[k]
+    axes = (0, 2) if h.ndim == 3 else (0,)
+    return h.sum(axes), (h * h).sum(axes), h.size // h.shape[1]
+
+
+def exact_adabn_state(params, state, x_target, fk: int = 64, batch: int = 500):
+    """Exact AdaBN statistics: see models/wdcnn.adapt_bn for the definition.
+
+    For BN layer k in network order, run the whole target set in eval mode with layers 1..k-1
+    already adapted; accumulate the per-channel sum and sum of squares of layer k's input in
+    streaming batches (float64 on the host); mean = sum / n, var = sumsq / n - mean^2. No
+    shuffling; the result does not depend on the batch size."""
+    x_target = np.asarray(x_target, np.float32)
+    bn = [dict(b) for b in state["bn"]]
+    for k in range(len(bn)):
+        s = q = 0.0
+        n = 0
+        for i in range(0, len(x_target), batch):
+            ds, dq, dn = _bn_input_moments(params, {"bn": bn}, x_target[i:i + batch], fk, k)
+            s = s + np.asarray(ds, np.float64); q = q + np.asarray(dq, np.float64); n += int(dn)
+        mean = s / n
+        bn[k] = {"mean": jnp.asarray(mean, jnp.float32), "var": jnp.asarray(q / n - mean * mean, jnp.float32)}
+    return {"bn": bn}
 
 
 class WDCNNClassifier:
@@ -134,18 +165,8 @@ class WDCNNClassifier:
         return np.concatenate(out)
 
     def adapt_bn(self, x_target, batch=500):
-        """AdaBN: replace BN statistics with the average batch statistics of unlabelled target data."""
-        # shuffle so every batch mixes all classes: per-batch variances then estimate the
-        # population variance (class-sorted batches would miss the between-class spread)
-        x_target = np.asarray(x_target, np.float32)[np.random.default_rng(0).permutation(len(x_target))]
-        acc = None
-        nbat = 0
-        for i in range(0, len(x_target) - batch + 1, batch):
-            st = _batch_stats(self.params, self.state, x_target[i:i + batch], self.fk)
-            st = [(np.asarray(m), np.asarray(v) * batch / (batch - 1)) for m, v in st]
-            acc = st if acc is None else [(a[0] + b[0], a[1] + b[1]) for a, b in zip(acc, st)]
-            nbat += 1
-        self.state = {"bn": [{"mean": jnp.asarray(m / nbat), "var": jnp.asarray(v / nbat)} for m, v in acc]}
+        """Exact AdaBN on unlabelled target data (exact_adabn_state)."""
+        self.state = exact_adabn_state(self.params, self.state, x_target, self.fk, batch)
         return self
 
     def reset_bn(self):

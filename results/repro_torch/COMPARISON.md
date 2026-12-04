@@ -9,13 +9,13 @@ summary.md, which for E2/E4 is the spread over pairs x seeds. Diff = compared - 
 Flagged when |diff| > tolerance = max(2 percentage points, 2 x the larger seed SD).
 The physics rule does not depend on the network, so its rows check the pipeline only.
 
-**1 of 68 metrics flagged.**
+**2 of 68 metrics flagged.**
 
 | Metric | JAX (CPU) | PyTorch (GPU) | Diff (pp) | Tolerance (pp) | |
 |---|---|---|---|---|---|
 | E1 same domain | 99.7 ± 0.1 | 99.6 ± 0.1 | -0.1 | 2.0 |  |
 | E2 cross-load, WDCNN | 94.2 ± 0.7 | 94.8 ± 2.1 | +0.6 | 4.1 |  |
-| E2 cross-load, WDCNN + AdaBN | 98.3 ± 0.2 | 98.4 ± 0.2 | +0.1 | 2.0 |  |
+| E2 cross-load, WDCNN + AdaBN | 98.3 ± 0.3 | 98.4 ± 0.2 | +0.1 | 2.0 |  |
 | E3 SNR -4 dB | 26.7 ± 7.6 | 26.7 ± 6.9 | +0.0 | 15.2 |  |
 | E3 SNR -2 dB | 49.3 ± 4.2 | 38.2 ± 4.5 | -11.1 | 9.0 | **FLAG** |
 | E3 SNR +0 dB | 66.7 ± 2.3 | 59.9 ± 3.5 | -6.8 | 7.0 |  |
@@ -41,14 +41,14 @@ The physics rule does not depend on the network, so its rows check the pipeline 
 | E4 hybrid recall Ball | 78.1 ± 4.4 | 73.8 ± 1.8 | -4.3 | 8.9 |  |
 | E2 A->B WDCNN | 100.0 ± 0.0 | 100.0 ± 0.0 | +0.0 | 2.0 |  |
 | E2 A->B + AdaBN | 100.0 ± 0.0 | 100.0 ± 0.0 | +0.0 | 2.0 |  |
-| E2 A->C WDCNN | 98.5 ± 0.4 | 98.0 ± 0.9 | -0.5 | 2.0 |  |
+| E2 A->C WDCNN | 98.7 ± 0.2 | 98.0 ± 0.9 | -0.7 | 2.0 |  |
 | E2 A->C + AdaBN | 98.7 ± 0.2 | 98.7 ± 0.4 | +0.0 | 2.0 |  |
 | E2 B->A WDCNN | 96.5 ± 0.7 | 98.0 ± 0.3 | +1.5 | 2.0 |  |
-| E2 B->A + AdaBN | 96.7 ± 0.5 | 97.3 ± 0.5 | +0.7 | 2.0 |  |
+| E2 B->A + AdaBN | 96.5 ± 0.7 | 97.3 ± 0.5 | +0.8 | 2.0 |  |
 | E2 B->C WDCNN | 99.7 ± 0.4 | 99.5 ± 0.5 | -0.3 | 2.0 |  |
 | E2 B->C + AdaBN | 100.0 ± 0.0 | 100.0 ± 0.0 | +0.0 | 2.0 |  |
-| E2 C->A WDCNN | 81.1 ± 1.8 | 82.8 ± 6.0 | +1.7 | 12.1 |  |
-| E2 C->A + AdaBN | 94.5 ± 1.0 | 94.3 ± 0.8 | -0.3 | 2.1 |  |
+| E2 C->A WDCNN | 81.2 ± 2.0 | 82.8 ± 6.0 | +1.6 | 12.1 |  |
+| E2 C->A + AdaBN | 94.7 ± 1.0 | 94.3 ± 0.8 | -0.4 | 2.0 |  |
 | E2 C->B WDCNN | 89.1 ± 2.5 | 90.3 ± 7.2 | +1.2 | 14.4 |  |
 | E2 C->B + AdaBN | 100.0 ± 0.0 | 100.0 ± 0.0 | +0.0 | 2.0 |  |
 | E5 physics_rule balanced acc | 46.9 ± 0.0 | 46.9 ± 0.0 | +0.0 | 2.0 |  |
@@ -61,26 +61,62 @@ The physics rule does not depend on the network, so its rows check the pipeline 
 | E5 physics_rule_wrong_geometry recall Inner | 0.1 ± 0.0 | 0.1 ± 0.0 | +0.0 | 2.0 |  |
 | E5 physics_rule_wrong_geometry recall Outer | 0.0 ± 0.0 | 0.0 ± 0.0 | +0.0 | 2.0 |  |
 | E5 physics_rule_wrong_geometry recall Ball | 0.4 ± 0.0 | 0.4 ± 0.0 | +0.0 | 2.0 |  |
-| E5 WDCNN balanced acc | 59.2 ± 0.8 | 59.2 ± 0.8 | +0.1 | 2.0 |  |
+| E5 WDCNN balanced acc | 59.2 ± 0.7 | 59.2 ± 0.8 | +0.1 | 2.0 |  |
 | E5 WDCNN recall Healthy | 100.0 ± 0.0 | 100.0 ± 0.0 | +0.0 | 2.0 |  |
-| E5 WDCNN recall Inner | 97.6 ± 1.2 | 93.5 ± 4.2 | -4.0 | 8.3 |  |
-| E5 WDCNN recall Outer | 39.1 ± 2.2 | 43.1 ± 1.5 | +4.1 | 4.4 |  |
+| E5 WDCNN recall Inner | 97.6 ± 1.1 | 93.5 ± 4.2 | -4.1 | 8.3 |  |
+| E5 WDCNN recall Outer | 39.0 ± 1.9 | 43.1 ± 1.5 | +4.1 | 3.7 | **FLAG** |
 | E5 WDCNN recall Ball | 0.1 ± 0.0 | 0.3 ± 0.2 | +0.2 | 2.0 |  |
-| E5 WDCNN+AdaBN balanced acc | 61.5 ± 2.3 | 62.8 ± 0.7 | +1.3 | 4.6 |  |
-| E5 WDCNN+AdaBN recall Healthy | 98.1 ± 1.9 | 91.5 ± 6.5 | -6.6 | 13.0 |  |
-| E5 WDCNN+AdaBN recall Inner | 85.3 ± 5.9 | 88.1 ± 6.4 | +2.8 | 12.9 |  |
-| E5 WDCNN+AdaBN recall Outer | 41.2 ± 0.8 | 46.8 ± 3.9 | +5.6 | 7.8 |  |
-| E5 WDCNN+AdaBN recall Ball | 21.5 ± 4.7 | 24.9 ± 8.1 | +3.4 | 16.2 |  |
-| E5 hybrid balanced acc | 61.4 ± 0.6 | 61.6 ± 0.3 | +0.2 | 2.0 |  |
+| E5 WDCNN+AdaBN balanced acc | 61.5 ± 2.5 | 62.8 ± 0.7 | +1.3 | 5.0 |  |
+| E5 WDCNN+AdaBN recall Healthy | 98.1 ± 1.8 | 91.4 ± 6.6 | -6.8 | 13.2 |  |
+| E5 WDCNN+AdaBN recall Inner | 84.9 ± 5.9 | 88.0 ± 6.5 | +3.0 | 13.0 |  |
+| E5 WDCNN+AdaBN recall Outer | 41.3 ± 0.8 | 46.8 ± 3.9 | +5.5 | 7.7 |  |
+| E5 WDCNN+AdaBN recall Ball | 21.8 ± 4.8 | 25.2 ± 8.0 | +3.4 | 15.9 |  |
+| E5 hybrid balanced acc | 61.3 ± 0.5 | 61.6 ± 0.3 | +0.3 | 2.0 |  |
 | E5 hybrid recall Healthy | 99.7 ± 0.0 | 99.7 ± 0.0 | +0.0 | 2.0 |  |
-| E5 hybrid recall Inner | 85.6 ± 0.6 | 83.5 ± 1.9 | -2.1 | 3.9 |  |
-| E5 hybrid recall Outer | 60.2 ± 1.9 | 63.0 ± 1.2 | +2.8 | 3.7 |  |
+| E5 hybrid recall Inner | 85.5 ± 0.5 | 83.5 ± 1.9 | -2.0 | 3.9 |  |
+| E5 hybrid recall Outer | 60.1 ± 1.7 | 63.0 ± 1.2 | +2.9 | 3.4 |  |
 | E5 hybrid recall Ball | 0.1 ± 0.0 | 0.3 ± 0.2 | +0.2 | 2.0 |  |
-| E5 hybrid+AdaBN balanced acc | 64.3 ± 1.7 | 64.3 ± 0.4 | +0.0 | 3.4 |  |
-| E5 hybrid+AdaBN recall Healthy | 97.8 ± 1.9 | 91.2 ± 6.5 | -6.6 | 13.0 |  |
-| E5 hybrid+AdaBN recall Inner | 80.8 ± 2.3 | 81.2 ± 3.0 | +0.4 | 5.9 |  |
-| E5 hybrid+AdaBN recall Outer | 57.4 ± 0.9 | 60.2 ± 2.5 | +2.9 | 5.1 |  |
-| E5 hybrid+AdaBN recall Ball | 21.4 ± 4.7 | 24.8 ± 8.1 | +3.3 | 16.1 |  |
+| E5 hybrid+AdaBN balanced acc | 64.4 ± 1.7 | 64.4 ± 0.4 | +0.0 | 3.5 |  |
+| E5 hybrid+AdaBN recall Healthy | 97.8 ± 1.8 | 91.1 ± 6.6 | -6.8 | 13.2 |  |
+| E5 hybrid+AdaBN recall Inner | 80.7 ± 2.1 | 81.2 ± 3.0 | +0.5 | 6.0 |  |
+| E5 hybrid+AdaBN recall Outer | 57.2 ± 1.0 | 60.2 ± 2.5 | +3.0 | 5.0 |  |
+| E5 hybrid+AdaBN recall Ball | 21.7 ± 4.8 | 25.0 ± 7.9 | +3.4 | 15.9 |  |
+
+## Exact AdaBN (after commit 7f06157)
+
+Both backends now replace the BN statistics with the exact population statistics of the
+unlabelled target set, computed layer by layer (`models/wdcnn.adapt_bn`,
+`models/wdcnn_jax.exact_adabn_state`). For the same weights and data the two implementations give
+the same statistics (`tests/test_adabn.py`), and the result does not depend on the batch size.
+
+Effect (`results/adabn_exact_before_after.md`): every AdaBN metric moved by at most 0.4 pp in
+either backend; every metric without AdaBN is unchanged (same training).
+
+**The E5 healthy-recall difference after AdaBN is therefore not caused by the AdaBN statistics.**
+With exact AdaBN it remains: JAX 98.1 ± 1.8 %, PyTorch 91.4 ± 6.6 %, per seed
+98.6 / 100.0 / 95.8 vs 100.0 / 83.9 / 90.2. The old batch-averaged versions already gave nearly
+exact statistics: PyTorch used every window; JAX dropped 420 of 7920 after a random shuffle.
+What remains is a property of the trained networks. Since the AdaBN step is now identical, the
+candidates are the training differences that were not unified: random streams (initial draws,
+shuffle order), the last partial training batch, and CPU vs GPU arithmetic. This is consistent
+with the seed-to-seed spread in PyTorch's own runs (83.9 to 100 %). The difference is not
+flagged: 6.7 pp < 2 x 6.6 pp.
+
+**JAX before/after mixes in a platform effect, separated here.** The committed JAX results came
+with the Phase 2 archive and were produced on another machine. Re-run here, the JAX predictions
+*without* AdaBN differ from them by up to 0.7 pp per seed (E5), and 2 of 18 plain E2 accuracies
+differ: CPU floating point is not bit-identical across machines. PyTorch was re-run on the same
+machine and its rows without AdaBN are bit-identical. `diag_adabn_old_vs_exact.py` therefore
+applies the old and the exact AdaBN to the same trained JAX networks (E5, seeds 0-2;
+`adabn_old_vs_exact_jax.jsonl`). On this machine, JAX reproduces the new `e5.jsonl` bit for bit
+(plain and exact AdaBN, all 3 seeds). Old → exact on identical weights: balanced accuracy
+61.57 → 61.53 %; recall healthy 98.23 → 98.13, inner 84.98 → 84.95, outer 41.10 → 41.27,
+ball 21.95 → 21.78 %. The AdaBN change itself is below 0.2 pp.
+
+The cross-check now flags **E5 WDCNN recall Outer** (no AdaBN; JAX 39.0 ± 1.9 vs PyTorch
+43.1 ± 1.5, diff +4.1, tolerance 3.7). It was +4.1 against a tolerance of 4.4 before: the JAX
+seed SD shrank from 2.2 to 1.9 with the platform change, not the difference. Borderline; the
+8-seed check of E3 showed that 3-seed tolerances are this fragile.
 
 ## Investigation after unifying the backends (commit 471123f)
 

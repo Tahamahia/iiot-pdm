@@ -86,7 +86,7 @@ def main():
     ap.add_argument("--ref-name", default="JAX (CPU)")
     ap.add_argument("--new-name", default="PyTorch (GPU)")
     ap.add_argument("--out", default=None, help="default: <new>/COMPARISON.md")
-    ap.add_argument("--notes", default=None, help="Markdown file appended verbatim (e.g. investigation)")
+    ap.add_argument("--notes", nargs="*", default=[], help="Markdown files appended verbatim (e.g. investigations)")
     a = ap.parse_args()
     A, B = metrics([Path(d) for d in a.ref]), metrics([Path(d) for d in a.new])
     rows, flagged = [], []
@@ -119,7 +119,7 @@ def main():
         "|---|---|---|---|---|---|",
     ]
     out = Path(a.out) if a.out else Path(a.new[0]) / "COMPARISON.md"
-    notes = ["", Path(a.notes).read_text(encoding="utf-8").rstrip()] if a.notes else []
+    notes = [x for f in a.notes for x in ("", Path(f).read_text(encoding="utf-8").rstrip())]
     out.write_text("\n".join(head + rows + notes) + "\n", encoding="utf-8")
     print("\n".join(head + rows))
     if flagged:

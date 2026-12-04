@@ -70,24 +70,6 @@
 {"exp": "E4", "seed": 2, "pair": "021->014", "model": "physics_rule", "acc": 0.35909090909090907, "recall": [0.9878787878787879, 0.42727272727272725, 0.0030303030303030303, 0.01818181818181818], "time": "2026-12-02 03:20:01"}
 {"exp": "E4", "seed": 2, "pair": "021->014", "model": "kinematic_RF", "acc": 0.45227272727272727, "recall": [0.7166666666666667, 0.15303030303030302, 0.0, 0.9393939393939394], "time": "2026-12-02 03:20:01"}
 {"exp": "E4", "seed": 2, "pair": "021->014", "model": "kinematic_LR", "acc": 0.465530303030303, "recall": [0.7696969696969697, 0.1393939393939394, 0.0, 0.953030303030303], "time": "2026-12-02 03:20:01"}
-{"exp": "E2", "seed": 0, "pair": "A->B", "acc": 1.0, "acc_adabn": 1.0, "time": "2026-12-02 03:20:40"}
-{"exp": "E2", "seed": 0, "pair": "A->C", "acc": 0.98, "acc_adabn": 0.984, "time": "2026-12-02 03:20:41"}
-{"exp": "E2", "seed": 0, "pair": "B->A", "acc": 0.956, "acc_adabn": 0.96, "time": "2026-12-02 03:21:28"}
-{"exp": "E2", "seed": 0, "pair": "B->C", "acc": 1.0, "acc_adabn": 1.0, "time": "2026-12-02 03:21:29"}
-{"exp": "E2", "seed": 0, "pair": "C->A", "acc": 0.796, "acc_adabn": 0.936, "time": "2026-12-02 03:22:16"}
-{"exp": "E2", "seed": 0, "pair": "C->B", "acc": 0.856, "acc_adabn": 1.0, "time": "2026-12-02 03:22:16"}
-{"exp": "E2", "seed": 1, "pair": "A->B", "acc": 1.0, "acc_adabn": 1.0, "time": "2026-12-02 03:23:03"}
-{"exp": "E2", "seed": 1, "pair": "A->C", "acc": 0.988, "acc_adabn": 0.988, "time": "2026-12-02 03:23:04"}
-{"exp": "E2", "seed": 1, "pair": "B->A", "acc": 0.972, "acc_adabn": 0.972, "time": "2026-12-02 03:23:39"}
-{"exp": "E2", "seed": 1, "pair": "B->C", "acc": 0.992, "acc_adabn": 1.0, "time": "2026-12-02 03:23:39"}
-{"exp": "E2", "seed": 1, "pair": "C->A", "acc": 0.836, "acc_adabn": 0.94, "time": "2026-12-02 03:24:07"}
-{"exp": "E2", "seed": 1, "pair": "C->B", "acc": 0.904, "acc_adabn": 1.0, "time": "2026-12-02 03:24:07"}
-{"exp": "E2", "seed": 2, "pair": "A->B", "acc": 1.0, "acc_adabn": 1.0, "time": "2026-12-02 03:24:35"}
-{"exp": "E2", "seed": 2, "pair": "A->C", "acc": 0.988, "acc_adabn": 0.988, "time": "2026-12-02 03:24:35"}
-{"exp": "E2", "seed": 2, "pair": "B->A", "acc": 0.968, "acc_adabn": 0.968, "time": "2026-12-02 03:25:03"}
-{"exp": "E2", "seed": 2, "pair": "B->C", "acc": 1.0, "acc_adabn": 1.0, "time": "2026-12-02 03:25:04"}
-{"exp": "E2", "seed": 2, "pair": "C->A", "acc": 0.8, "acc_adabn": 0.96, "time": "2026-12-02 03:25:33"}
-{"exp": "E2", "seed": 2, "pair": "C->B", "acc": 0.912, "acc_adabn": 1.0, "time": "2026-12-02 03:25:34"}
 {"exp": "E1", "seed": 0, "acc": 0.9973333333333333, "backend": "jax", "n_train": 19800, "n_test": 750, "train_s": 133.8, "time": "2026-12-02 03:27:47"}
 {"exp": "E3", "seed": 0, "snr_db": -4, "acc": 0.17866666666666667, "time": "2026-12-02 03:27:48"}
 {"exp": "E3", "seed": 0, "snr_db": -2, "acc": 0.484, "time": "2026-12-02 03:27:48"}
@@ -115,3 +97,21 @@
 {"exp": "E3", "seed": 2, "snr_db": 6, "acc": 0.9573333333333334, "time": "2026-12-02 03:30:50"}
 {"exp": "E3", "seed": 2, "snr_db": 8, "acc": 0.9853333333333333, "time": "2026-12-02 03:30:50"}
 {"exp": "E3", "seed": 2, "snr_db": 10, "acc": 0.992, "time": "2026-12-02 03:30:50"}
+{"exp": "E2", "seed": 0, "pair": "A->B", "acc": 1.0, "acc_adabn": 1.0, "backend": "jax", "first_kernel": 64, "time": "2026-12-04 14:31:34"}
+{"exp": "E2", "seed": 0, "pair": "A->C", "acc": 0.984, "acc_adabn": 0.984, "backend": "jax", "first_kernel": 64, "time": "2026-12-04 14:31:34"}
+{"exp": "E2", "seed": 0, "pair": "B->A", "acc": 0.956, "acc_adabn": 0.956, "backend": "jax", "first_kernel": 64, "time": "2026-12-04 14:32:15"}
+{"exp": "E2", "seed": 0, "pair": "B->C", "acc": 1.0, "acc_adabn": 1.0, "backend": "jax", "first_kernel": 64, "time": "2026-12-04 14:32:16"}
+{"exp": "E2", "seed": 0, "pair": "C->A", "acc": 0.796, "acc_adabn": 0.936, "backend": "jax", "first_kernel": 64, "time": "2026-12-04 14:32:57"}
+{"exp": "E2", "seed": 0, "pair": "C->B", "acc": 0.856, "acc_adabn": 1.0, "backend": "jax", "first_kernel": 64, "time": "2026-12-04 14:32:57"}
+{"exp": "E2", "seed": 1, "pair": "A->B", "acc": 1.0, "acc_adabn": 1.0, "backend": "jax", "first_kernel": 64, "time": "2026-12-04 14:33:39"}
+{"exp": "E2", "seed": 1, "pair": "A->C", "acc": 0.988, "acc_adabn": 0.988, "backend": "jax", "first_kernel": 64, "time": "2026-12-04 14:33:40"}
+{"exp": "E2", "seed": 1, "pair": "B->A", "acc": 0.972, "acc_adabn": 0.972, "backend": "jax", "first_kernel": 64, "time": "2026-12-04 14:34:21"}
+{"exp": "E2", "seed": 1, "pair": "B->C", "acc": 0.992, "acc_adabn": 1.0, "backend": "jax", "first_kernel": 64, "time": "2026-12-04 14:34:22"}
+{"exp": "E2", "seed": 1, "pair": "C->A", "acc": 0.84, "acc_adabn": 0.944, "backend": "jax", "first_kernel": 64, "time": "2026-12-04 14:34:54"}
+{"exp": "E2", "seed": 1, "pair": "C->B", "acc": 0.904, "acc_adabn": 1.0, "backend": "jax", "first_kernel": 64, "time": "2026-12-04 14:34:55"}
+{"exp": "E2", "seed": 2, "pair": "A->B", "acc": 1.0, "acc_adabn": 1.0, "backend": "jax", "first_kernel": 64, "time": "2026-12-04 14:35:34"}
+{"exp": "E2", "seed": 2, "pair": "A->C", "acc": 0.988, "acc_adabn": 0.988, "backend": "jax", "first_kernel": 64, "time": "2026-12-04 14:35:35"}
+{"exp": "E2", "seed": 2, "pair": "B->A", "acc": 0.968, "acc_adabn": 0.968, "backend": "jax", "first_kernel": 64, "time": "2026-12-04 14:36:14"}
+{"exp": "E2", "seed": 2, "pair": "B->C", "acc": 1.0, "acc_adabn": 1.0, "backend": "jax", "first_kernel": 64, "time": "2026-12-04 14:36:14"}
+{"exp": "E2", "seed": 2, "pair": "C->A", "acc": 0.8, "acc_adabn": 0.96, "backend": "jax", "first_kernel": 64, "time": "2026-12-04 14:36:43"}
+{"exp": "E2", "seed": 2, "pair": "C->B", "acc": 0.912, "acc_adabn": 1.0, "backend": "jax", "first_kernel": 64, "time": "2026-12-04 14:36:43"}
