@@ -144,7 +144,7 @@ def main():
     L += ["", f"Better single model (CV mean): {100 * e4['best_single']:.1f} %. **C4 "
           + ("adopted" if e4["adopted"] else "not adopted") + f"** (needs > {100 * e4['best_single'] + 1:.1f} %).", "",
           "SD here is over the 3 fold means; E9 reports WDCNN 61.4 ± 2.9 with the SD over the 9 seed × fold runs. "
-          "The C1 / C2 / C5 healthy-recall gains come with larger losses in inner- and outer-race recall (table above)."
+          "The C1 / C2 / C5 healthy-recall gains come with larger losses in inner- and outer-race recall (table above).", "",
           "## Details per variant", ""]
     for r in res.values():
         L += variant_tables(r)

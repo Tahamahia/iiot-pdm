@@ -34,7 +34,9 @@ Tooth-centre models:
 
 Better single model (CV mean): 67.5 %. **C4 not adopted** (needs > 68.5 %).
 
-SD here is over the 3 fold means; E9 reports WDCNN 61.4 ± 2.9 with the SD over the 9 seed × fold runs. The C1 / C2 / C5 healthy-recall gains come with larger losses in inner- and outer-race recall (table above).## Details per variant
+SD here is over the 3 fold means; E9 reports WDCNN 61.4 ± 2.9 with the SD over the 9 seed × fold runs. The C1 / C2 / C5 healthy-recall gains come with larger losses in inner- and outer-race recall (table above).
+
+## Details per variant
 
 ### incumbent
 
