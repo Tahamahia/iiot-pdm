@@ -67,6 +67,9 @@ python scripts/fetch_paderborn.py                   # Paderborn (28 archives, MD
 python scripts/fig9_paderborn_daes.py; python scripts/e7_paderborn_dev.py   # Phase 3b, Paderborn dev only
 python scripts/e8_peak_census.py; python scripts/e8_remedies.py; python scripts/e8_e5_recheck.py   # E8, dev only
 python scripts/e9_p2_dev_cv.py                      # P2 (Amendment 1): bearing-grouped CV on Paderborn dev
+python scripts/e10_p1_dev.py; python scripts/e10_candidates.py   # Amendment 2: LOHBO dev reference, candidates
+python scripts/e10_freeze.py                        # writes configs/final_test_v1.json (dev only)
+python scripts/final_test.py --dry-run-dev          # must reproduce the dev reference; never touches test
 pip install -e ".[field]"; python scripts/phase4_validate.py   # Phase 4, native (amqtt broker)
 docker compose up --build                           # Phase 4 with Mosquitto (needs .env, see .env.example)
 python scripts/phase4_docker_check.py               # checks the running stack from the host (120 s)
@@ -83,10 +86,10 @@ MATLAB (R2018a+, Signal Processing Toolbox; Predictive Maintenance Toolbox optio
 | 2 | WDCNN reproduction (E1-E3b) and leakage-free evaluation (E4), first hybrid | done |
 | 2b | Unseen bearings: CWRU fan end (SKF 6203, E5) | done |
 | 3a | DAES, harmonic-detector ablation, decision interval (E6, CWRU dev only) | done |
-| 3b | Paderborn data, locked test split, E7 on the dev split; E8 interference diagnosis and remedies (`results/phase3/e8_dev_summary.md`): R3+R4+R5 = 62.0 % dev balanced accuracy, frozen configuration proposed; P2 (Amendment 1) dev CV: DAES logistic regression 67.5 ± 11.9 %, WDCNN 61.4 ± 2.9 % (`e9_p2_dev_cv.md`) | dev results in, awaiting review |
-| 3c | Final Paderborn test run (PDM_UNLOCK_TEST=1, once, on explicit instruction) | |
-| 3d | Learned fusion (physics evidence as network input), ablations, explainability | |
+| 3b | Paderborn data, locked test split, E7 on the dev split; E8 interference diagnosis and remedies (R3+R4+R5); P2 (Amendment 1); E10 verification and Amendment 2: LOHBO dev reference P1 62.0 % [49.1, 75.6], candidates C1-C5 and C4 rejected by the pre-set rule, pipeline frozen in `configs/final_test_v1.json`, dry run reproduces the dev reference (`results/phase3/BRAIN_CLOSE.md`) | closed |
+| 3c | Final Paderborn test run: `PDM_UNLOCK_TEST=1 python scripts/final_test.py`, once, on the owner's explicit instruction | waiting for the owner's GO |
+| 3d | Learned fusion (physics evidence as network input), ablations, explainability | folded into P2 (LogReg on DAES evidence; ensemble C4 rejected) |
 | 4 | Virtual field layer: emulators, Modbus TCP, OPC UA, MQTT gateway (Docker); `docs/architecture.md`, `results/phase4/summary.md` | native run and Docker Compose run (Mosquitto 2, password auth; `results/phase4/docker_check.md`) validated |
-| 5 | Edge inference service, InfluxDB, Grafana SCADA dashboard, alarms | |
+| 5 | Edge inference service, InfluxDB, Grafana SCADA dashboard, alarms | paused until 3c is done |
 | 6 | Network-impairment study (tc netem): latency, packet loss -> accuracy | |
 | 7 | Thesis | |
