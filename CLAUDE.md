@@ -82,7 +82,7 @@ MATLAB (R2018a+, Signal Processing Toolbox; Predictive Maintenance Toolbox optio
 | 2 | WDCNN reproduction (E1-E3b) and leakage-free evaluation (E4), first hybrid | done |
 | 2b | Unseen bearings: CWRU fan end (SKF 6203, E5) | done |
 | 3a | DAES, harmonic-detector ablation, decision interval (E6, CWRU dev only) | done |
-| 3b | Paderborn data, locked test split, E7 on the dev split; E8 interference diagnosis and remedies (`results/phase3/e8_dev_summary.md`): R3+R4+R5 = 62.0 % dev balanced accuracy, frozen configuration proposed | dev results in, awaiting review |
+| 3b | Paderborn data, locked test split, E7 on the dev split; E8 interference diagnosis and remedies (`results/phase3/e8_dev_summary.md`): R3+R4+R5 = 62.0 % dev balanced accuracy, frozen configuration proposed; P2 (Amendment 1) dev CV: DAES logistic regression 67.5 ± 11.9 %, WDCNN 61.4 ± 2.9 % (`e9_p2_dev_cv.md`) | dev results in, awaiting review |
 | 3c | Final Paderborn test run (PDM_UNLOCK_TEST=1, once, on explicit instruction) | |
 | 3d | Learned fusion (physics evidence as network input), ablations, explainability | |
 | 4 | Virtual field layer: emulators, Modbus TCP, OPC UA, MQTT gateway (Docker); `docs/architecture.md`, `results/phase4/summary.md` | native run validated; Docker run pending (daemon not started) |
