@@ -1,0 +1,99 @@
+{
+ "pipeline": "E8 R3+R4+R5",
+ "runs": {
+  "double": {
+   "check": {
+    "max_abs_diff": {
+     "rpm": 7.048583938740194e-12,
+     "teeth_all": 0.0013056114156129173,
+     "teeth_separable": 0.0013056114156129173,
+     "channels": 0.0009582271305799139,
+     "maxz": 0.00402114758750638
+    },
+    "decision_agreement": 1.0,
+    "disagreements": []
+   },
+   "calibration": {
+    "max_abs_diff": {
+     "rpm": 7.275957614183426e-12,
+     "teeth_all": 0.0022128735164350585,
+     "teeth_separable": 0.0022128735164350585,
+     "channels": 0.0016739002771784528,
+     "maxz": 0.005531011129715879
+    },
+    "decision_agreement": 1.0,
+    "disagreements": []
+   }
+  },
+  "single": {
+   "check": {
+    "max_abs_diff": {
+     "rpm": 7.048583938740194e-12,
+     "teeth_all": 0.0020866913917894636,
+     "teeth_separable": 0.0020866913917894636,
+     "channels": 0.0017265842900558992,
+     "maxz": 0.007004241253994348
+    },
+    "decision_agreement": 1.0,
+    "disagreements": []
+   },
+   "calibration": {
+    "max_abs_diff": {
+     "rpm": 7.275957614183426e-12,
+     "teeth_all": 0.0022524293890424513,
+     "teeth_separable": 0.0022524293890424513,
+     "channels": 0.0012649864041843206,
+     "maxz": 0.006914744545142376
+    },
+    "decision_agreement": 1.0,
+    "disagreements": []
+   }
+  }
+ },
+ "calibration": [
+  {
+   "condition": "N15_M07_F10",
+   "threshold_python": 2.2591155175596707,
+   "threshold_matlab": 2.25866406675303,
+   "threshold_diff": 0.000451450806640441,
+   "mean_max_diff": 3.0125414824722085e-05,
+   "sd_max_diff": 3.2832775047730856e-05
+  },
+  {
+   "condition": "N09_M07_F10",
+   "threshold_python": 2.233256345645231,
+   "threshold_matlab": 2.23184078623239,
+   "threshold_diff": 0.0014155594128411053,
+   "mean_max_diff": 1.0825297035110815e-05,
+   "sd_max_diff": 1.4275040791572602e-05
+  },
+  {
+   "condition": "N15_M01_F10",
+   "threshold_python": 2.2209824073526434,
+   "threshold_matlab": 2.221296797263,
+   "threshold_diff": 0.00031438991035637187,
+   "mean_max_diff": 6.289429858646889e-05,
+   "sd_max_diff": 0.00012197458457849364
+  },
+  {
+   "condition": "N15_M07_F04",
+   "threshold_python": 2.4813133525120223,
+   "threshold_matlab": 2.48193750244486,
+   "threshold_diff": 0.0006241499328378808,
+   "mean_max_diff": 9.22873460307283e-06,
+   "sd_max_diff": 8.428471786972591e-05
+  }
+ ],
+ "float64_check": {
+  "python64_vs_matlab_double": 0.0007808096251803731,
+  "python64_vs_python32": 0.0016253778396704832
+ },
+ "min_decision_margin_maxz": 0.03166936989649605,
+ "mat_check": {
+  "n": 14,
+  "python64_mat_vs_matlab_double": 0.0005348330122423891,
+  "dc_bin_effect": 0.0003576971333241752,
+  "W0_min": 0.022571405593100894,
+  "W0_max": 0.5528416742131458
+ }
+}
