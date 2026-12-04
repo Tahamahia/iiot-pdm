@@ -60,15 +60,23 @@ with Smith & Randall (2015).
 
 Full numbers: `results/repro/summary.md`; figures 5-7 in `results/repro/`.
 
-* **Reproduction (E1-E3).** Same-domain and cross-load results match or exceed the paper; our model
-  is less noise-robust than reported at low SNR (open question: unreported training details and
-  the first-layer kernel, which later work shows the network is very sensitive to).
+* **Reproduction (E1-E3).** Same-domain and cross-load results match or exceed the paper.
+* **Noise (E3 vs Table 4, E3b vs Table 5; 8 seeds, PyTorch, `results/e3_kernel_sweep/table.md`).**
+  Without adaptation (E3, Table 4) our WDCNN is much less noise-robust than reported at low SNR
+  for the wider kernels: at -4 dB, 25.8 % vs 51.75 % for kernel 64 and 29.4 % vs 66.95 % for
+  kernel 112. Kernel 16 is within 7 pp of the paper at every SNR. With the BN statistics
+  re-estimated on each SNR's noisy test windows (E3b, exact AdaBN, Table 5) we are within 5.2 pp
+  of the paper everywhere: kernel 64 gives 87.3 / 93.9 / 97.8 % at -4 / -2 / 0 dB vs
+  92.56 / 96.79 / 98.77 %. Much of the reported noise robustness therefore needs AdaBN on the test
+  data. The paper itself notes that AdaBN "requires statistical knowledge of the whole test
+  data": E3b uses the unlabelled test inputs, so it is not an on-line setting. The JAX
+  implementation confirms kernel 64 (cross-check in the same table). No kernel is selected from
+  these test numbers.
 * **Two implementations agree.** The PyTorch (GPU) and JAX (CPU) WDCNN share one initialiser
-  (He normal; the paper does not report one), and GPU training is deterministic, so a seed
-  reproduces bit for bit. Cross-check: `results/repro_torch/COMPARISON.md` (1 of 68 metrics
-  flagged with 3 seeds, 0 with 8 seeds for E1/E3). Low-SNR E3 accuracy varies by 5-6 pp between
-  seeds, and noise robustness depends on the initialiser.
-  First-kernel sweep vs the paper's Table 4: `results/e3_kernel_sweep/table.md`.
+  (He normal; the paper does not report one) and exact AdaBN, and GPU training is deterministic,
+  so a seed reproduces bit for bit. Cross-check: `results/repro_torch/COMPARISON.md`. Low-SNR E3
+  accuracy varies by 5-6 pp between seeds, so noise experiments use 8 seeds (0-7), and noise
+  robustness depends on the initialiser.
 * **Leakage-free (E4, fault-size split).** WDCNN falls from ~100 % to ~62 %. The training-free
   physics rule reaches ~58 % with the opposite strengths (inner/outer race vs ball). A simple
   fusion reaches ~80 %, but that rule was chosen on these splits, so it is optimistic.

@@ -4,6 +4,10 @@ Experiments
   E1  same-domain: train on D (1+2+3 hp), test on D                      (paper: 100 %)
   E2  cross-load: train on one load, test on another, with/without AdaBN  (paper avg: 90.0 % / 95.9 %)
   E3  noise: E1 models tested on D with white noise, SNR -4..10 dB        (paper Table 4, WDCNN(64))
+  E3b noise + AdaBN: as E3, but for each SNR the BN statistics are re-estimated (exact AdaBN) on
+      that SNR's noisy test windows, unlabelled, then restored        (paper Table 5). As the paper
+      itself says, this needs statistical knowledge of the whole (noisy) test data.
+      Noise experiments use 8 seeds (0-7): low-SNR accuracy has a seed SD of 5-6 pp.
   E4  leakage-free (Hendriks et al. 2022): 4 classes, train on one fault size,
       test on the other two (different physical bearings). WDCNN vs physics-informed
       kinematic features.
@@ -11,7 +15,8 @@ Experiments
 Results are appended to results/repro/results.jsonl as each run finishes.
 
 Usage:  python scripts/repro_wdcnn.py --data data/cwru --exp E1 E2 E3 E4 --seeds 0 1 2
-        python scripts/repro_wdcnn.py --exp E1 E3 --first-kernel 112 --out results/e3_kernel_sweep/results.jsonl
+        python scripts/repro_wdcnn.py --exp E1 E3 E3b --seeds 0 1 2 3 4 5 6 7 --first-kernel 112
+                --backend torch --out results/e3_kernel_sweep/results.jsonl
 """
 from __future__ import annotations
 
@@ -69,7 +74,9 @@ def per_class_recall(y, p, n):
     return [float(np.mean(p[y == c] == c)) if np.any(y == c) else None for c in range(n)]
 
 
-def e1_e3(data, seeds, epochs, out):
+def e1_e3(data, seeds, epochs, out, e3=True, e3b=False):
+    """E1 (clean test), then per SNR on the same noisy windows: E3 (trained BN statistics) and/or
+    E3b (BN statistics re-estimated on that SNR's unlabelled noisy test windows, then restored)."""
     tr, te = wdcnn_dataset(data, [1, 2, 3])
     for seed in seeds:
         t0 = time.time()
@@ -78,8 +85,13 @@ def e1_e3(data, seeds, epochs, out):
                   "n_train": len(tr.y), "n_test": len(te.y), "train_s": round(time.time() - t0, 1)})
         rng = np.random.default_rng(1000 + seed)
         for snr in SNRS:
-            xn = add_awgn(te.x, snr, rng)
-            log(out, {"exp": "E3", "seed": seed, "snr_db": snr, "acc": acc(te.y, m.predict(xn))})
+            xn = add_awgn(te.x, snr, rng)      # same noise draw for E3 and E3b
+            if e3:
+                log(out, {"exp": "E3", "seed": seed, "snr_db": snr, "acc": acc(te.y, m.predict(xn))})
+            if e3b:
+                a_bn = acc(te.y, m.adapt_bn(xn).predict(xn))
+                m.reset_bn()
+                log(out, {"exp": "E3b", "seed": seed, "snr_db": snr, "acc": a_bn, "adabn": "exact"})
 
 
 def e2(data, seeds, epochs, out):
@@ -169,8 +181,8 @@ def main():
         e4(a.data, a.seeds, a.epochs, out)
     if "E2" in a.exp:
         e2(a.data, a.seeds, a.epochs, out)
-    if "E1" in a.exp or "E3" in a.exp:
-        e1_e3(a.data, a.seeds, a.epochs, out)
+    if {"E1", "E3", "E3b"} & set(a.exp):
+        e1_e3(a.data, a.seeds, a.epochs, out, e3="E3" in a.exp, e3b="E3b" in a.exp)
 
 
 if __name__ == "__main__":
