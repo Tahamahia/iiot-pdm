@@ -33,12 +33,20 @@ Machinery Using Vibration Analysis and Edge Machine Learning.*
   experiment is explicitly the base paper's own protocol (E1-E3), and label such results as such.
 * **Healthy baseline is 48 kHz in CWRU.** Always resample it to 12 kHz (`target_fs=12000`); never feed
   48 kHz healthy windows next to 12 kHz faulty ones.
-* **Reproducibility.** Every run takes explicit seeds; report mean ± sd over >= 3 seeds; append raw
-  results as JSON lines under `results/`; figures are generated only from those files.
+* **Reproducibility.** Every run takes explicit seeds; report mean ± sd over >= 3 seeds, and over
+  8 seeds (0-7) for noise experiments (low-SNR seed SD is 5-6 pp); append raw results as JSON
+  lines under `results/`; figures are generated only from those files.
+* **Paderborn test split is locked.** `configs/paderborn_split.json` fixes the dev / test /
+  excluded bearings (pre-registered in `results/phase3/NOTES.md`). `pdm.datasets.paderborn` loads
+  the test split only when `PDM_UNLOCK_TEST=1`. Never set it, not even in a test, except for the
+  single final run, and only on the project owner's explicit instruction. Every model and setting
+  is chosen on the dev split.
 * **Two implementations of WDCNN** exist (`models/wdcnn.py` PyTorch for GPU, `models/wdcnn_jax.py`
   JAX for CPU). Keep them architecturally identical, including the initialiser (He normal, zero
-  biases); results must agree within seed variance (`scripts/compare_backends.py`). PyTorch
-  training runs in deterministic mode (`train.enable_determinism`): same seed, same result.
+  biases) and AdaBN: exact population statistics of the whole unlabelled target set, layer by
+  layer, independent of batch size (`tests/test_adabn.py`). Results must agree within seed
+  variance (`scripts/compare_backends.py`). PyTorch training runs in deterministic mode
+  (`train.enable_determinism`): same seed, same result.
 * Explain every new equation in a docstring: what it computes, not just its formula.
 * Never claim a result in text that is not in a results file produced by code in this repo.
 
@@ -53,6 +61,10 @@ python scripts/phase1_figures.py
 python scripts/repro_wdcnn.py --exp E4 E2 E1 E3 --seeds 0 1 2 --backend torch
 python scripts/e4_leakage_free.py --backend torch
 python scripts/repro_figures.py
+python scripts/repro_wdcnn.py --exp E1 E3 E3b --seeds 0 1 2 3 4 5 6 7 --backend torch   # noise: 8 seeds
+python scripts/e6_daes_dev.py                       # Phase 3a, CWRU dev only
+python scripts/fetch_paderborn.py                   # Paderborn (28 archives, MD5-checked) -> data/paderborn
+python scripts/fig9_paderborn_daes.py; python scripts/e7_paderborn_dev.py   # Phase 3b, Paderborn dev only
 ```
 
 MATLAB (R2018a+, Signal Processing Toolbox; Predictive Maintenance Toolbox optional):
@@ -63,9 +75,12 @@ MATLAB (R2018a+, Signal Processing Toolbox; Predictive Maintenance Toolbox optio
 | Phase | Content | State |
 |---|---|---|
 | 1 | Envelope analysis core verified against bearing kinematics on real CWRU data | done |
-| 2 | WDCNN reproduction (E1-E3) and leakage-free evaluation (E4), first hybrid | done (preliminary) |
-| 2b | Confirm the hybrid on unseen bearings: CWRU fan-end (SKF 6203), Paderborn | next |
-| 3 | Learned fusion (physics evidence as network input), ablations, explainability | |
+| 2 | WDCNN reproduction (E1-E3b) and leakage-free evaluation (E4), first hybrid | done |
+| 2b | Unseen bearings: CWRU fan end (SKF 6203, E5) | done |
+| 3a | DAES, harmonic-detector ablation, decision interval (E6, CWRU dev only) | done |
+| 3b | Paderborn data, locked test split, E7 on the dev split | dev results in, awaiting review |
+| 3c | Final Paderborn test run (PDM_UNLOCK_TEST=1, once, on explicit instruction) | |
+| 3d | Learned fusion (physics evidence as network input), ablations, explainability | |
 | 4 | Virtual field layer: emulators, Modbus TCP, OPC UA, MQTT gateway (Docker) | |
 | 5 | Edge inference service, InfluxDB, Grafana SCADA dashboard, alarms | |
 | 6 | Network-impairment study (tc netem): latency, packet loss -> accuracy | |

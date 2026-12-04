@@ -23,6 +23,12 @@ python scripts/repro_wdcnn.py --exp E4 E2 E1 E3 --seeds 0 1 2 --backend torch  #
 python scripts/e4_leakage_free.py --backend torch
 python scripts/e5_unseen_bearing.py --backend torch
 python scripts/repro_figures.py
+python scripts/repro_wdcnn.py --exp E1 E3 E3b --seeds 0 1 2 3 4 5 6 7 --backend torch --first-kernel 64 \
+       --out results/e3_kernel_sweep/results.jsonl                           # noise: 8 seeds
+python scripts/e3_kernel_table.py
+python scripts/e6_daes_dev.py                                                 # Phase 3a (CWRU dev)
+python scripts/fetch_paderborn.py              # Paderborn mirror (CC BY 4.0): 28 archives, MD5-checked
+python scripts/fig9_paderborn_daes.py && python scripts/e7_paderborn_dev.py   # Phase 3b (dev only)
 ```
 
 MATLAB cross-check (Signal Processing Toolbox R2018a+): `cd matlab; T = verify_phase1();`
@@ -38,11 +44,15 @@ src/pdm/
   dsp/envelope.py            spectral kurtosis, cepstral pre-whitening, squared envelope spectrum
   dsp/kinematic_features.py  order-normalised envelope evidence at the fault orders
   diagnosis.py               training-free diagnosis from evidence at the defect frequencies
-  models/wdcnn.py            WDCNN in PyTorch (GPU) + AdaBN
-  models/wdcnn_jax.py        WDCNN in JAX (CPU), architecturally identical
+  models/wdcnn.py            WDCNN in PyTorch (GPU) + exact AdaBN
+  models/wdcnn_jax.py        WDCNN in JAX (CPU), architecturally identical (same init, same AdaBN)
+  dsp/daes.py                defect-aligned envelope spectrum (DAES)
+  daes_rule.py               training-free DAES comb rule, calibrated on healthy data only
+  datasets/paderborn.py      Paderborn loader; the test split is locked (PDM_UNLOCK_TEST)
+configs/paderborn_split.json pre-registered Paderborn dev / test / excluded bearings
 matlab/verify_phase1.m       independent MATLAB re-computation of Phase 1
 scripts/                     experiments and figures (results are JSON lines -> figures)
-results/phase1, results/repro
+results/phase1, results/repro, results/repro_torch, results/e3_kernel_sweep, results/phase3
 ```
 
 ## Phase 1 — envelope analysis verified against bearing theory (64 CWRU records)
@@ -84,13 +94,40 @@ Full numbers: `results/repro/summary.md`; figures 5-7 in `results/repro/`.
   with AdaBN 61.5 % vs 64 %. The gain survives but is small: this is the research problem the
   thesis attacks (learned physics-guided fusion, ball faults).
 
+## Phase 3 — physics-aligned evidence and a second, unseen rig (Paderborn)
+
+* **Development (E6, CWRU fault-size splits only; `results/phase3/e6_dev_summary.md`, `NOTES.md`).**
+  The defect-aligned envelope spectrum (DAES) puts a defect's evidence at u = 1, 2, 3 for any
+  bearing, speed and sampling rate. A comb rule on it, calibrated on healthy data only, reaches
+  77-83 % (healthy / inner / outer). The discriminatively trained harmonic detector fails and is
+  kept as a negative result.
+* **Paderborn split, pre-registered before any Paderborn result** (`configs/paderborn_split.json`).
+  Development: healthy K001-K003; artificial damage KA01, KA03, KA05-KA07, KA09 (outer) and KI01,
+  KI03, KI05, KI07, KI08 (inner). Test, locked: healthy K004-K006; real damage KA04, KA15, KA16,
+  KA22, KA30 and KI04, KI14, KI16-KI18, KI21. Excluded: KB23, KB24, KB27 (combined damage) and KA08
+  (not in the mirror). The test split is read only with `PDM_UNLOCK_TEST=1`. It is set once, for
+  the final run, on the project owner's explicit instruction.
+* **E7 (dev only; `results/phase3/e7_dev_summary.md`, fig 10, `PADERBORN_DEV_NOTES.md`).** Models
+  trained on CWRU only, evaluated on the Paderborn development split. 3-class balanced accuracy
+  (chance 33.3 %):
+  * DAES comb rule: 34-45 %, depending on the decision interval. It keeps healthy at 99 % but
+    misses most artificial faults.
+  * Every WDCNN variant: 17-30 %.
+  * Hybrids: at most 34 %.
+  * fig 9: the expected defect comb is only partly visible (outer race yes, inner race weak). The
+    2BSF channel coincides with 4 x shaft speed on this bearing.
+
+  These are development numbers under review; no setting has been changed because of them.
+
 ## Roadmap
 
 | Phase | Content | Status |
 |---|---|---|
 | 1 | Signal processing core verified against bearing kinematics | done |
-| 2 | WDCNN reproduction, leakage-free evaluation, first hybrid, unseen-bearing test | done (preliminary) |
-| 3 | Learned physics-guided model; Paderborn as second unseen dataset; ablations | next |
+| 2 | WDCNN reproduction (E1-E3b), leakage-free evaluation, first hybrid, unseen-bearing test | done |
+| 3a | DAES representation, harmonic detector ablation, decision interval (CWRU dev only) | done |
+| 3b | Paderborn: data, locked test split, CWRU-trained models on the dev split (E7) | dev results in, awaiting review |
+| 3c | Final Paderborn test run (once, on the project owner's instruction) | |
 | 4 | Virtual field layer: emulators, Modbus TCP, OPC UA, MQTT gateway (Docker) | |
 | 5 | Edge inference service, InfluxDB historian, Grafana SCADA dashboard, alarms | |
 | 6 | Network-impairment study (tc netem): latency and packet loss vs diagnosis | |
