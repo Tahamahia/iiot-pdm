@@ -3,7 +3,9 @@
 The split is fixed in configs/paderborn_split.json (from results/phase3/NOTES.md, written before
 any Paderborn result was seen). Measurements are the .npz files written by
 scripts/fetch_paderborn.py: data/paderborn/<bearing>/<condition>_<bearing>_<n>.npz with the
-vibration signal, its sampling rate, the mean measured shaft speed and the condition code.
+vibration signal, its sampling rate, the mean measured shaft speed and the condition code, and
+(converter v2) the side channels speed (rev/min, 4 kHz), current (phase current 1, 64 kHz),
+torque, force (4 kHz) and temp (bearing-module temperature, 1 Hz), each with its own rate.
 
 The test split is locked: loading it raises PermissionError unless the environment variable
 PDM_UNLOCK_TEST is exactly "1". It is set only for the final evaluation, run once, on the
@@ -13,7 +15,7 @@ from __future__ import annotations
 
 import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -55,12 +57,18 @@ class Measurement:
     x: np.ndarray         # vibration, float32
     fs: float             # Hz
     rpm: float            # mean measured shaft speed
+    side: dict = field(default_factory=dict)   # {name: (signal float32, fs)}, only if load(side=...)
+
+
+SIDE_CHANNELS = ("speed", "current", "torque", "force", "temp")
 
 
 def load(part: str, root: Path | str = "data/paderborn", conditions: list[str] | None = None,
-         bearings_only: list[str] | None = None, path: Path | str = SPLIT_JSON) -> list[Measurement]:
+         bearings_only: list[str] | None = None, path: Path | str = SPLIT_JSON,
+         side: tuple | bool = ()) -> list[Measurement]:
     """All measurements of one split part, sorted by bearing, condition and measurement number.
-    The lock is checked before any file is opened."""
+    The lock is checked before any file is opened. side: names from SIDE_CHANNELS to load as
+    well (True: all); a file converted before v2 raises KeyError for them."""
     codes = bearings(part, path)
     cfg = split_config(path)
     conds = conditions or list(cfg["conditions"])
@@ -73,7 +81,9 @@ def load(part: str, root: Path | str = "data/paderborn", conditions: list[str] |
             if cond not in conds:
                 continue
             z = np.load(f)
+            names = SIDE_CHANNELS if side is True else (side or ())
+            extra = {k: (z[k].astype(np.float32), float(z[f"{k}_fs"])) for k in names}
             out.append(Measurement(b, label, cond, int(f.stem.rsplit("_", 1)[1]),
-                                   z["vibration"].astype(np.float32), float(z["fs"]), float(z["rpm"])))
+                                   z["vibration"].astype(np.float32), float(z["fs"]), float(z["rpm"]), extra))
     out.sort(key=lambda m: (m.bearing, conds.index(m.condition), m.index))
     return out

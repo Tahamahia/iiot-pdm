@@ -8,9 +8,11 @@ excluded ones are not. For each archive:
   3. extract with 7-Zip (install: winget install 7zip.7zip);
   4. convert each measurement <condition>_<bearing>_<n>.mat to data/paderborn/<bearing>/<stem>.npz:
        vibration  float32, the accelerometer signal (channel "vibration_1")
-       fs         its sampling rate in Hz (from the number of samples and the record length)
+       fs         its sampling rate in Hz (from the raster name, see RASTER_FS)
        rpm        mean measured shaft speed in rev/min (channel "speed")
        condition  operating-condition code, e.g. N15_M07_F10
+       speed, current, torque, force, temp   side channels (float32), each with its own *_fs
+                  (speed = shaft speed in rev/min at 4 kHz; current = phase current 1 at 64 kHz)
      Files that cannot be read are logged, not fatal.
 The extracted .mat files are deleted after conversion (the .rar stays). Everything under data/ is
 git-ignored. The MD5 log (one line per archive) is written to results/phase3/paderborn_md5.log.
@@ -87,6 +89,13 @@ def channels(mat_path: Path) -> dict:
 RASTER_FS = {"HostService": 64_000, "Mech_4kHz": 4_000, "Temp_1Hz": 1}
 
 
+# Side channels stored next to the vibration (name in the file -> key in the npz). Each key K is
+# saved as float32 with its own sampling rate K_fs (from its raster). Missing channels are skipped.
+SIDE = {"speed": "speed", "phase_current_1": "current", "torque": "torque", "force": "force",
+        "temp_2_bearing_module": "temp"}
+CONVERTED_VERSION = "v2"   # v2: + speed, phase current 1, torque, force, bearing temperature
+
+
 def convert(mat_path: Path, out_dir: Path) -> dict:
     ch = channels(mat_path)
     raster, vib = ch["vibration_1"]
@@ -96,6 +105,11 @@ def convert(mat_path: Path, out_dir: Path) -> dict:
     fs = RASTER_FS[raster]
     rec = {"vibration": vib.astype(np.float32), "fs": np.float64(fs), "rpm": np.float64(speed.mean()),
            "condition": np.str_(cond)}
+    for name, key in SIDE.items():
+        if name in ch:
+            r, data = ch[name]
+            rec[key] = data.astype(np.float32)
+            rec[f"{key}_fs"] = np.float64(RASTER_FS[r])
     out_dir.mkdir(parents=True, exist_ok=True)
     np.savez(out_dir / f"{stem}.npz", **rec)
     return {"file": stem, "fs": fs, "rpm": float(speed.mean()), "n": int(len(vib))}
@@ -162,7 +176,7 @@ def main():
         if status != "OK":
             bad.append((b, "md5")); continue
         done = out / b / ".converted"
-        if done.exists() and not a.inspect:
+        if done.exists() and not a.inspect and done.read_text().startswith(CONVERTED_VERSION):
             print(f"[{b}] already converted ({done.read_text().strip()})", flush=True)
             continue
         tmp = raw / "extract"
@@ -184,7 +198,7 @@ def main():
                 print(f"  unreadable: {mp.name}: {type(e).__name__}: {e}", flush=True)
         shutil.rmtree(tmp, ignore_errors=True)
         (out / b).mkdir(parents=True, exist_ok=True)
-        done.write_text(f"{n_ok} of {len(mats)} measurements, md5 {got}\n")
+        done.write_text(f"{CONVERTED_VERSION}: {n_ok} of {len(mats)} measurements, md5 {got}\n")
         print(f"[{b}] {n_ok} of {len(mats)} measurements converted", flush=True)
     if bad:
         Path(out / "unreadable.log").write_text("\n".join(f"{x}\t{y}" for x, y in bad) + "\n")
