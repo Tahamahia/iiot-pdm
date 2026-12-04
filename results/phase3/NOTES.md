@@ -65,3 +65,113 @@ a secondary result.
 * **P2 reporting:** CV mean ± SD. The final P2 models are trained on all of dev and frozen.
 * **P2 test:** the locked test split, once, in the same single final run as P1, on the project
   owner's explicit instruction. The test split is not touched before then.
+
+## Amendment 2 (2026-12-04): P1 reporting, the honest dev reference, and the last candidates
+
+Written after E10 Part 1 (`e10_*.md`) and **before any Part 2 or Part 3 number was computed**. The
+test split is still locked. Nothing below was informed by test data.
+
+**Reason.** E8 scores the dev healthy class on measurements 13–20 of the same three bearings whose
+measurements 1–12 set the calibration (`e8_dev_summary.md`). A new healthy bearing is never seen
+that way. In P2 the held-out healthy bearing K002 was classified correctly 0 % of the time
+(`e10_k002.md`). The 62.0 % dev figure therefore says nothing about healthy bearings the rule has
+never seen, which is exactly what the test split (K004–K006) contains.
+
+### (a) P1 primary (unchanged rule, reporting fixed)
+
+* Calibrate on K001–K003, measurements 1–12, as pre-registered. That fixes the census lines, the
+  gate table and the per-condition mean / SD / threshold.
+* Evaluate on **every** test record: K004–K006 all 20 measurements, and all faulty test records.
+* This is the headline number of the final run.
+
+### (b) P1 secondary: per-bearing commissioning
+
+* Calibrate on K004–K006, measurements 1–12. This recomputes only the per-condition mean / SD /
+  threshold, with the frozen recipe.
+* The census lines, gate table, geometry, s_max / ε and gate speeds stay frozen from dev.
+* Evaluate on K004–K006 measurements 13–20, plus all faulty test records.
+* It is labelled **"uses the knowledge that K004–K006 are healthy"**.
+* It is always reported after the primary, never instead of it.
+
+### (c) Dev reference and candidates
+
+#### Dev reference: leave one healthy bearing out (LOHBO)
+
+The dev reference mirrors (a).
+
+* **Folds.** For each held-out healthy bearing h in K001, K002, K003, the calibration set is the
+  other two healthy bearings, measurements 1–12 (96 records). From this set, and from it only, the
+  fold computes:
+  * the census and its fixed lines;
+  * the gate speeds (mean record speed per condition);
+  * the gate table;
+  * the per-condition calibration.
+* **Evaluation.**
+  * The held-out bearing h: all 20 measurements (80 records).
+  * Every faulty dev bearing (KA01, KA03, KA05, KA06, KA07, KA09, KI01, KI03, KI05, KI07, KI08):
+    all 20 measurements in every fold.
+* **Metrics.**
+  * Per-bearing accuracy. A faulty bearing's accuracy is its mean over the 3 folds.
+  * Recall per class = mean per-bearing accuracy of the class.
+  * Balanced accuracy = mean of the three recalls.
+  * Also reported: held-out healthy recall per bearing, and recall per condition.
+  * 95 % bearing-bootstrap interval, as in `e10_close.py`: 20 000 resamples, seed 0, bearings
+    resampled within class.
+* **Analogue of (b)**, reported second: E8's protocol, i.e. calibrate on K001–K003 measurements 1–12
+  and evaluate on measurements 13–20 plus all faulty records.
+* `scripts/final_test.py --dry-run-dev` runs the same code with dev bearings in place of test
+  bearings and must reproduce both numbers exactly.
+* **Gate speeds of the frozen configuration:** the mean speed of the dev calibration records
+  (K001–K003, measurements 1–12) per condition, never a test speed.
+
+#### Candidates (dev only, scored under LOHBO)
+
+All other settings are the incumbent's, R3 + R4 + R5.
+
+* **C1, cross-bearing threshold** (`pdm.p1.calibrate(method="C1")`).
+  * Standardise with the mean / SD of all calibration records of the fold.
+  * Threshold = 99th percentile of the max z of each calibration bearing's records, standardised
+    with the mean / SD of the other calibration bearing(s) (out-of-bearing scores).
+  * Computed inside each LOHBO fold from that fold's calibration bearings only.
+* **C2, contact-angle-corrected tooth centres.**
+  * Defect orders of the 6203 with D = 28.55 mm at α_eff = 8.48°. α_eff is the mean of the angles
+    that explain the median CWRU drive-end outer- and inner-race offsets (`e10_close.md`; CWRU only).
+  * s_max′ = 0.00118, ε′ = 0.00469: the P5 / P95 of the CWRU residual offsets after the same
+    correction (`pdm.p1.slip_window(alpha_eff)`).
+  * The gate table is recomputed with the corrected orders and window.
+* **C5, documented geometry** (added after the E10 / 1.2 finding, before any Part 2–3 number).
+  * Pitch diameter from the dataset's bearing documentation (`e10_bearing_metadata.json`), contact
+    angle 0, incumbent s_max / ε.
+  * 29.05 mm for IBU / MTK bearings; 28.55 mm for FAG bearings.
+  * Gates are computed per geometry; calibration is unchanged in form.
+  * On dev every bearing is IBU / MTK, so dev scores only the 29.05 mm branch. On test the FAG
+    bearings (KA04, KA15, KI16, KI21) use the 28.55 mm branch, whose gate table is the incumbent's.
+  * The manufacturer is installation metadata, not a label.
+  * C5 is the owner's to strike before it is run. If struck, the rows are reported and marked
+    "struck".
+* **Combinations:** C1 + C2 and C1 + C5. C2 and C5 are rival explanations of the same BPFO offset
+  (`e10_close.md` §3) and are not combined.
+* **C3, pre-declared secondary metric.** No method change, so nothing is adopted or rejected.
+  * Groups of 5 consecutive measurements (1–5, 6–10, 11–15, 16–20) per bearing and condition.
+  * A group is detected if the median of its records' max z exceeds the threshold.
+  * Its class is the channel with the largest median z (`pdm.p1.group_decisions`).
+  * Reported for the primary protocol only: LOHBO on dev, (a) on test.
+* **C4, P2 ensemble.**
+  * Per held-out record: equal-weight mean of the LogReg_DAES class probabilities and the WDCNN
+    record probability. The WDCNN record probability is the mean window softmax, averaged over
+    seeds 0–2.
+  * Prediction = argmax.
+  * Scored by the CV mean of per-fold balanced accuracy over the 3 P2 folds, from
+    `e10_p2_records.jsonl`.
+
+#### Adoption rule (fixed now; nothing else is tuned)
+
+* A P1 candidate (C1, C2, C5, C1 + C2, C1 + C5) replaces the incumbent only if, under LOHBO, either:
+  * its balanced accuracy is higher by **more than 1 pp**; or
+  * it raises held-out healthy recall by **at least 5 pp** while losing **at most 1 pp** of
+    balanced accuracy.
+* If several qualify, take the highest LOHBO balanced accuracy; on a tie (within 0.1 pp), take
+  fewer changes.
+* C4 is adopted only if its CV mean beats the better single P2 model (by CV mean) by more than 1 pp.
+* Every candidate is reported, adopted or not, with its E8-protocol score next to it.
+* After this, `configs/final_test_v1.json` freezes the result.
