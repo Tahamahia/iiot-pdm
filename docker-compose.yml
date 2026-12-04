@@ -1,0 +1,57 @@
+# Phase 4 virtual field layer (docs/architecture.md).
+#   1. copy .env.example to .env and set PDM_MQTT_PASSWORD
+#   2. docker compose up --build
+# Data are mounted read-only from ./data (CWRU, Paderborn dev bearings; never the test split).
+x-pdm: &pdm
+  build: .
+  image: pdm-field:latest
+  volumes:
+    - ./data:/app/data:ro
+    - ./configs:/app/configs:ro
+  environment: &pdm-env
+    PDM_MQTT_HOST: broker
+    PDM_MQTT_PORT: "1883"
+    PDM_MQTT_USER: pdm
+    PDM_MQTT_PASSWORD: ${PDM_MQTT_PASSWORD:?set PDM_MQTT_PASSWORD in .env}
+  depends_on: [broker]
+  restart: unless-stopped
+
+services:
+  broker:
+    image: eclipse-mosquitto:2
+    environment:
+      PDM_MQTT_PASSWORD: ${PDM_MQTT_PASSWORD:?set PDM_MQTT_PASSWORD in .env}
+    # the password file is created at start from the environment (never committed)
+    entrypoint: ["/bin/sh", "-c", "mosquitto_passwd -b -c /mosquitto/passwd pdm \"$$PDM_MQTT_PASSWORD\" && chmod 0700 /mosquitto/passwd && exec mosquitto -c /mosquitto/config/mosquitto.conf"]
+    volumes:
+      - ./docker/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    ports: ["1883:1883"]
+    restart: unless-stopped
+
+  m1-controller:
+    <<: *pdm
+    command: ["python", "-m", "pdm.field.controllers", "--asset", "M1"]
+    environment: {<<: *pdm-env, PDM_BIND_HOST: 0.0.0.0, PDM_MODBUS_PORT: "502"}
+
+  m2-controller:
+    <<: *pdm
+    command: ["python", "-m", "pdm.field.controllers", "--asset", "M2"]
+    environment: {<<: *pdm-env, PDM_OPCUA_BIND: "opc.tcp://0.0.0.0:4840/pdm/"}
+
+  node-m1-de:
+    <<: *pdm
+    command: ["python", "-m", "pdm.field.node", "--asset", "M1", "--point", "DE"]
+
+  node-m2-de:
+    <<: *pdm
+    command: ["python", "-m", "pdm.field.node", "--asset", "M2", "--point", "DE"]
+
+  gateway:
+    <<: *pdm
+    command: ["python", "-m", "pdm.field.gateway"]
+    environment:
+      <<: *pdm-env
+      PDM_MODBUS_HOST: m1-controller
+      PDM_MODBUS_PORT: "502"
+      PDM_OPCUA_ENDPOINT: "opc.tcp://m2-controller:4840/pdm/"
+    depends_on: [broker, m1-controller, m2-controller]

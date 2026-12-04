@@ -1,0 +1,55 @@
+# Virtual plant (Phase 4). ISA-95 naming: enterprise/site/area/line/asset/point.
+# Read by pdm.field.config; see docs/architecture.md for the data flows.
+uns_root: iiot/tripoli/lab/line1          # UNS topic prefix (enterprise/site/area/line)
+
+broker:
+  host: 127.0.0.1
+  port: 1883
+  username: null                          # set (with password_env) for the Docker / mosquitto run
+  password_env: PDM_MQTT_PASSWORD         # password is read from this environment variable
+
+assets:
+  M1:
+    description: CWRU test rig replay (2 hp induction motor, SKF 6205 drive-end bearing)
+    source: cwru
+    data_root: data/cwru
+    fs: 12000
+    unit: g
+    points:
+      DE: {node_id: 101, channel: DE, frontend: wired_iepe_24bit}
+    controller:
+      protocol: modbus_tcp
+      host: 127.0.0.1
+      port: 5020                          # 502 needs admin rights on Windows; 5020 natively
+      unit_id: 1
+      update_hz: 10
+  M2:
+    description: Paderborn rig replay (PMSM 4 pole pairs, 6203 bearing), dev bearings only
+    source: paderborn
+    data_root: data/paderborn
+    fs: 64000
+    unit: m/s^2
+    points:
+      DE: {node_id: 201, channel: vibration_1, frontend: wired_iepe_24bit}
+    controller:
+      protocol: opcua
+      endpoint: opc.tcp://127.0.0.1:4840/pdm/
+      update_hz: 10
+      security: none                      # ready: basic256sha256_sign_encrypt
+      certificate: configs/pki/server_cert.der
+      private_key: configs/pki/server_key.pem
+
+# Timeline: segments played one after another for each asset (the recording loops if it is
+# shorter than the segment). condition is the label of the ground truth carried to the dashboard.
+scenario:
+  M1:
+    - {condition: healthy,    recording: Normal/Normal_1.mat, duration_s: 60}
+    - {condition: outer_race, recording: 12k_DE/OR007@6_1.mat, duration_s: 60}
+    - {condition: inner_race, recording: 12k_DE/IR007_1.mat,  duration_s: 60}
+    - {condition: ball,       recording: 12k_DE/B007_1.mat,   duration_s: 60}
+    - {condition: healthy,    recording: Normal/Normal_1.mat, duration_s: 60}
+  M2:
+    - {condition: healthy,    recording: K001/N15_M07_F10_K001_1.npz, duration_s: 60}
+    - {condition: outer_race, recording: KA01/N15_M07_F10_KA01_1.npz, duration_s: 60}
+    - {condition: inner_race, recording: KI01/N15_M07_F10_KI01_1.npz, duration_s: 60}
+    - {condition: healthy,    recording: K002/N09_M07_F10_K002_1.npz, duration_s: 60}
