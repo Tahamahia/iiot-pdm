@@ -41,3 +41,27 @@ Primary metric: 3-class balanced accuracy (healthy / inner / outer), reported pe
 condition and per bearing. Reference point (different protocol, within Paderborn): Lessmeier et
 al. 2016 trained on artificial and tested on real damages with vibration features: 62.3-65.9 %
 for single classifiers, 75.0 % for their ensemble (operating setting 0 only).
+
+## Amendment 1 (2026-12-04): protocol P2, training on the Paderborn dev split
+
+**Reason.** E7 (`e7_dev_summary.md`) showed that zero-shot transfer fails on the dev split. Every
+CWRU-trained WDCNN variant is at or below chance (16.5-29.7 % balanced accuracy). The DAES comb
+rule reaches 43.1 % at 1.0 s, and 62.0 % on whole records with the E8 remedies
+(`e8_dev_summary.md`).
+
+**Change.** A second protocol is added. P1, the pre-registered zero-shot protocol above, stays the
+**primary** result and is not altered. P2 trains on labelled dev data and is reported separately as
+a secondary result.
+
+* **P2 training data:** the dev split only. Healthy K001-K003; artificial damage KA01, KA03, KA05,
+  KA06, KA07, KA09 (outer race) and KI01, KI03, KI05, KI07, KI08 (inner race).
+* **P2 model selection:** bearing-grouped 3-fold cross-validation on dev. The folds were fixed
+  before any P2 training (`configs/paderborn_p2_folds.json`). Each fold holds out 1 healthy,
+  2 outer-race and 1-2 inner-race bearings. Classes are balanced by loss weights or sampling.
+* **P2 models:**
+  * (i) WDCNN with E7's input (12 kHz after resampling, 2048-sample windows), seeds 0, 1 and 2;
+  * (ii) multinomial logistic regression on per-channel, per-harmonic DAES evidence from the E8
+    pipeline (explainable).
+* **P2 reporting:** CV mean ± SD. The final P2 models are trained on all of dev and frozen.
+* **P2 test:** the locked test split, once, in the same single final run as P1, on the project
+  owner's explicit instruction. The test split is not touched before then.

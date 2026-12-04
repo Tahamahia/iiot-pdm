@@ -1,0 +1,10 @@
+{
+  "description": "Protocol P2 (Amendment 1, results/phase3/NOTES.md): bearing-grouped 3-fold cross-validation on the Paderborn dev split. Fixed before any P2 training. Bearings assigned to folds in the order of configs/paderborn_split.json (no result was looked at). Each fold holds out 1 healthy, 2 outer-race and 1-2 inner-race bearings; every measurement and condition of a held-out bearing is in the held-out fold.",
+  "folds": [
+    {"healthy": ["K001"], "outer": ["KA01", "KA03"], "inner": ["KI01", "KI03"]},
+    {"healthy": ["K002"], "outer": ["KA05", "KA06"], "inner": ["KI05", "KI07"]},
+    {"healthy": ["K003"], "outer": ["KA07", "KA09"], "inner": ["KI08"]}
+  ],
+  "class_balance": "WDCNN: training windows of each class replicated (deterministic, seeded) up to the largest class; logistic regression: class_weight='balanced'",
+  "created": "2026-12-04"
+}
