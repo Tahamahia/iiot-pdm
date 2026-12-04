@@ -5,3 +5,4 @@ __pycache__/
 .pytest_cache/
 .env
 configs/pki/
+results/phase4/run_*/

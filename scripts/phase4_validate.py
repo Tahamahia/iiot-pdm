@@ -75,41 +75,58 @@ def rate_ppm(t, samples_per_block, fs):
     return float((1 / slope / fs - 1) * 1e6)
 
 
+def end_to_end_ppm(t, samples_per_block, fs):
+    """Effective rate over the whole run: samples between the first and the last publish divided by
+    the monotonic time between them, in ppm of fs (a one-off stall that is caught up does not bias it)."""
+    return float(((len(t) - 1) * samples_per_block / (t[-1] - t[0]) / fs - 1) * 1e6)
+
+
 class Sampler:
+    """CPU and memory of the given processes and all their children (on Windows the venv
+    python.exe is a launcher whose child is the real interpreter).
+
+    CPU = sum over processes of (user + system CPU time used while sampled) / wall time, in % of
+    one core (cpu_times, not cpu_percent, whose 15.6 ms tick on Windows rounds idle nodes to 0).
+    Memory = largest sum of resident set sizes seen in one sample."""
+
     def __init__(self, procs):
         import psutil
         self.ps = [psutil.Process(p.pid) for p in procs]
-        self.known = {}
-        self.cpu, self.rss = [], []
+        self.first, self.last = {}, {}
+        self.t0 = time.monotonic()
+        self.rss = []
 
     def sample(self):
-        """CPU and memory of the processes and all their children (on Windows the venv python.exe
-        is a launcher whose child is the real interpreter)."""
-        c = r = 0.0
-        procs = {}
+        r = 0.0
         for p in self.ps:
             try:
                 for q in [p, *p.children(recursive=True)]:
-                    procs[q.pid] = self.known.setdefault(q.pid, q)
+                    ct = q.cpu_times()
+                    t = ct.user + ct.system
+                    self.first.setdefault(q.pid, t)
+                    self.last[q.pid] = t
+                    r += q.memory_info().rss
             except Exception:                         # noqa: BLE001 - process ended
                 pass
-        for p in procs.values():
-            try:
-                c += p.cpu_percent(None); r += p.memory_info().rss
-            except Exception:                         # noqa: BLE001 - process ended
-                pass
-        self.cpu.append(c); self.rss.append(r / 2 ** 20)
+        self.rss.append(r / 2 ** 20)
+        self.t1 = time.monotonic()
+
+    def cpu_pct(self) -> float:
+        used = sum(self.last[k] - self.first[k] for k in self.last)
+        return 100.0 * used / max(1e-9, self.t1 - self.t0)
 
 
 def replay(out: Path, minutes: float):
     tmp = out / "run_replay"; tmp.mkdir(parents=True, exist_ok=True)
     broker = spawn(["pdm.field.broker"], tmp / "broker.log"); wait_port(1883)
-    epoch = time.time_ns() + 3_000_000_000
+    # common stream start, far enough ahead that controllers, gateway and nodes are all up before
+    # it (a node that starts after its epoch publishes the missed blocks at once to catch up)
+    epoch = time.time_ns() + 12_000_000_000
     dur = 60 * minutes
-    procs = [spawn(["pdm.field.controllers", "--asset", "M1", "--duration", str(dur + 15), "--epoch-ns", str(epoch)], tmp / "m1.log"),
-             spawn(["pdm.field.controllers", "--asset", "M2", "--duration", str(dur + 15), "--epoch-ns", str(epoch)], tmp / "m2.log")]
+    procs = [spawn(["pdm.field.controllers", "--asset", "M1", "--duration", str(dur + 25), "--epoch-ns", str(epoch)], tmp / "m1.log"),
+             spawn(["pdm.field.controllers", "--asset", "M2", "--duration", str(dur + 25), "--epoch-ns", str(epoch)], tmp / "m2.log")]
     wait_port(5020); wait_port(4840)
-    gw = spawn(["pdm.field.gateway", "--duration", str(dur + 8), "--out", str(tmp / "gateway"), "--record"], tmp / "gw.log")
+    gw = spawn(["pdm.field.gateway", "--duration", str(dur + 18), "--out", str(tmp / "gateway"), "--record"], tmp / "gw.log")
     time.sleep(2.5)
     nodes = [spawn(["pdm.field.node", "--asset", a, "--duration", str(dur), "--epoch-ns", str(epoch),
                     "--log", str(tmp / f"node_{a}.jsonl")], tmp / f"node_{a}.log") for a in ("M1", "M2")]
@@ -121,7 +138,7 @@ def replay(out: Path, minutes: float):
     broker.terminate(); broker.wait(10)
     summ = json.loads((tmp / "gateway" / "summary.json").read_text())
     plant = load_plant()
-    res = {"duration_s": dur, "context": summ["context"], "cpu_pct_mean": float(np.mean(smp.cpu[2:])),
+    res = {"duration_s": dur, "context": summ["context"], "cpu_pct_mean": smp.cpu_pct(),
            "rss_mb_max": float(np.max(smp.rss)), "nodes": {}}
     for f in sorted((tmp / "gateway").glob("received_*.npz")):
         z = np.load(f)
@@ -143,7 +160,8 @@ def replay(out: Path, minutes: float):
             "duplicates": g["duplicates"], "time_errors": g["time_errors"],
             "missing_at_end": int(nb - len(seqs)), "bit_exact": bool(bit_exact),
             "max_abs_count_diff": int(np.abs(got.astype(np.int64) - expect[:len(got)]).max()) if len(got) else None,
-            "effective_rate_ppm_node": rate_ppm([r["t_pub_mono"] for r in log], B, scn.fs),
+            "effective_rate_ppm_node": end_to_end_ppm([r["t_pub_mono"] for r in log], B, scn.fs),
+            "effective_rate_ppm_node_lsq": rate_ppm([r["t_pub_mono"] for r in log], B, scn.fs),
             "effective_rate_ppm_gateway": g.get("effective_rate_ppm_arrival"),
             "node_lateness_ms_p99": float(np.percentile([r["late_s"] for r in log], 99) * 1e3),
             "node_lateness_ms_max": float(np.max([r["late_s"] for r in log]) * 1e3),
@@ -161,10 +179,10 @@ def capacity(out: Path, seconds: float, levels=(1, 2, 4, 8, 16, 24, 32, 48, 64))
     rows = []
     for N in levels:
         broker = spawn(["pdm.field.broker"], tmp / f"broker_{N}.log"); wait_port(1883)
-        gw = spawn(["pdm.field.gateway", "--duration", str(seconds + 6), "--out", str(tmp / f"gw_{N}"),
+        gw = spawn(["pdm.field.gateway", "--duration", str(seconds + 9), "--out", str(tmp / f"gw_{N}"),
                     "--no-modbus", "--no-opcua"], tmp / f"gw_{N}.log")
         time.sleep(2.5)
-        epoch = time.time_ns() + 1_000_000_000
+        epoch = time.time_ns() + 4_000_000_000
         nodes = [spawn(["pdm.field.node", "--asset", "M2", "--duration", str(seconds), "--node-id", str(1000 + i),
                         "--epoch-ns", str(epoch), "--log", str(tmp / f"n{N}_{i}.jsonl")], tmp / f"n{N}_{i}.log")
                  for i in range(N)]
@@ -184,7 +202,7 @@ def capacity(out: Path, seconds: float, levels=(1, 2, 4, 8, 16, 24, 32, 48, 64))
                "lost": int(lost), "duplicates": sum(v["duplicates"] for v in s.values()),
                "latency_ms_p99_worst_node": float(p99), "node_lateness_ms_max": float(max(late) * 1e3),
                "node_lateness_ms_p99": float(np.percentile(late, 99) * 1e3),
-               "cpu_pct_mean": float(np.mean(smp.cpu[2:])) if len(smp.cpu) > 2 else None,
+               "cpu_pct_mean": smp.cpu_pct(),
                "rss_mb_max": float(np.max(smp.rss)), "mb_per_s": N * 64000 * 4 / 2 ** 20}
         row["real_time"] = bool(row["lost"] == 0 and row["node_lateness_ms_max"] < 100 and p99 < 100)
         rows.append(row); print(json.dumps(row), flush=True)
@@ -253,13 +271,13 @@ def write(out, rep, lat, cap, tr, runtime):
          "because the Docker daemon was not running; the Mosquitto deployment (`docker-compose.yml`) was not measured.",
          f"Total runtime {runtime / 60:.1f} min.", "",
          f"## Replay ({rep['duration_s'] / 60:.0f} min, both machines, wired 24-bit preset, no noise)", "",
-         "| Node | fs (Hz) | blocks sent | received | lost | duplicated | time errors | bit-exact | rate at node (ppm) "
-         "| rate at gateway (ppm) | latency p50 / p95 / p99 (ms) | jitter p50 / p95 / p99 (ms) | node lateness p99 / max (ms) |",
+         "| Node | fs (Hz) | blocks sent | received | lost | duplicated | time errors | bit-exact | rate at node, first to last block (ppm) "
+         "| rate, least-squares slope: node / gateway (ppm) | latency p50 / p95 / p99 (ms) | jitter p50 / p95 / p99 (ms) | node lateness p99 / max (ms) |",
          "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for a, r in sorted(rep["nodes"].items()):
         L.append(f"| {a} DE | {r['fs']:.0f} | {r['blocks_sent']} | {r['blocks_received']} | {r['lost']} | {r['duplicates']} "
                  f"| {r['time_errors']} | {'yes' if r['bit_exact'] else 'NO'} | {r['effective_rate_ppm_node']:+.1f} "
-                 f"| {r['effective_rate_ppm_gateway']:+.1f} | {r['latency_ms_p50']:.2f} / {r['latency_ms_p95']:.2f} / "
+                 f"| {r['effective_rate_ppm_node_lsq']:+.1f} / {r['effective_rate_ppm_gateway']:+.1f} | {r['latency_ms_p50']:.2f} / {r['latency_ms_p95']:.2f} / "
                  f"{r['latency_ms_p99']:.2f} | {r['jitter_ms_p50']:.2f} / {r['jitter_ms_p95']:.2f} / {r['jitter_ms_p99']:.2f} "
                  f"| {r['node_lateness_ms_p99']:.2f} / {r['node_lateness_ms_max']:.2f} |")
     c = rep["context"]
@@ -267,7 +285,7 @@ def write(out, rep, lat, cap, tr, runtime):
           f"OPC UA data changes received {c['opcua_updates']}. Whole stack: CPU {rep['cpu_pct_mean']:.0f} % of one core "
           f"(mean), memory {rep['rss_mb_max']:.0f} MB (max, sum of processes).", "",
           "## Capacity: simultaneous 64 kHz nodes", "",
-          "| nodes | data rate (MB/s) | blocks expected / received | lost | duplicated | gateway p99 latency (ms, worst node) "
+          "| nodes | payload rate (MB/s) | blocks expected / received | lost | duplicated | gateway p99 latency (ms, worst node) "
           "| node lateness p99 / max (ms) | CPU (% of one core) | memory (MB) | real time |",
           "|---|---|---|---|---|---|---|---|---|---|"]
     for r in cap:
@@ -275,8 +293,10 @@ def write(out, rep, lat, cap, tr, runtime):
                  f"| {r['duplicates']} | {r['latency_ms_p99_worst_node']:.1f} | {r['node_lateness_ms_p99']:.1f} / "
                  f"{r['node_lateness_ms_max']:.1f} | {r['cpu_pct_mean']:.0f} | {r['rss_mb_max']:.0f} | {'yes' if r['real_time'] else 'no'} |")
     ok = [r["n_nodes"] for r in cap if r["real_time"]]
-    L += ["", f"Largest real-time level: **{max(ok) if ok else 0} nodes** (no loss, node lateness < 100 ms, gateway p99 "
-          f"latency < 100 ms). {os.cpu_count()} logical CPUs.", "",
+    lim = (f"every tested level met real time, up to **{max(ok)} nodes**; the limit was not reached" if cap and cap[-1]["real_time"]
+           else f"largest real-time level: **{max(ok) if ok else 0} nodes**")
+    L += ["", f"Real time = no loss, node lateness < 100 ms, gateway p99 latency < 100 ms: {lim}. {os.cpu_count()} logical "
+          "CPUs. CPU is the CPU time of the node, gateway and broker processes while sampled (1 s), so it is approximate.", "",
           "## DAES transparency of the front end (offline, first 1 s of each scenario recording)", "",
           "| Machine | preset | range (g) | LSB | noise (g RMS) | records | clipped samples | max abs diff DAES | max abs diff comb evidence |",
           "|---|---|---|---|---|---|---|---|---|"]

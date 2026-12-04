@@ -118,17 +118,42 @@ Full numbers: `results/repro/summary.md`; figures 5-7 in `results/repro/`.
     2BSF channel coincides with 4 x shaft speed on this bearing.
 
   These are development numbers under review; no setting has been changed because of them.
+* **E8: why the comb rule fails there, and remedies (dev only; `results/phase3/e8_dev_summary.md`,
+  fig 11).**
+  * **The comb windows hold interferers.** On the 6203 every comb window contains an integer shaft
+    order (`pdm.diagnosability`).
+  * **What the healthy rig adds.** It has a speed-independent line family (52.5 Hz harmonics with
+    ±5.13 Hz sidebands) and a synchronous motor with f_e = 4 f_r. 2BSF coincides with 4× and cannot
+    be separated.
+  * **What helps.** Slip-aware tooth intervals, gating of non-separable teeth and per-condition
+    calibration (R3 + R4 + R5) raise whole-record balanced accuracy from 46.5 to 62.0 %.
+  * **What does not help.** Removing shaft-synchronous content (notch, TSA) does not, and neither
+    does a spectral-kurtosis band.
+  * **Next.** A frozen configuration is proposed for the single test run.
 
-## Roadmap
+## Phase 4 — virtual field layer (`docs/architecture.md`, `results/phase4/summary.md`)
+
+Two replayed machines (M1 CWRU 12 kHz, M2 Paderborn dev bearings 64 kHz) with vibration nodes that
+publish 0.1-s binary blocks over MQTT QoS 1. M1 has a Modbus TCP drive controller and M2 an OPC UA
+one. A gateway checks the blocks (gaps, duplicates, timestamps, latency) and publishes everything
+into an ISA-95 Unified Namespace.
+
+Native validation (amqtt broker):
+* a 5-min replay arrived bit-exact with no lost block;
+* effective sample rate −0.4 ppm, p99 latency 2.0 ms;
+* 64 simultaneous 64 kHz nodes ran in real time (the limit was not reached).
+
+Docker Compose with Mosquitto 2 and password authentication is provided (`docker compose up
+--build`).
 
 | Phase | Content | Status |
 |---|---|---|
 | 1 | Signal processing core verified against bearing kinematics | done |
 | 2 | WDCNN reproduction (E1-E3b), leakage-free evaluation, first hybrid, unseen-bearing test | done |
 | 3a | DAES representation, harmonic detector ablation, decision interval (CWRU dev only) | done |
-| 3b | Paderborn: data, locked test split, CWRU-trained models on the dev split (E7) | dev results in, awaiting review |
+| 3b | Paderborn: data, locked test split, E7 and E8 on the dev split, frozen test configuration proposed | dev results in, awaiting review |
 | 3c | Final Paderborn test run (once, on the project owner's instruction) | |
-| 4 | Virtual field layer: emulators, Modbus TCP, OPC UA, MQTT gateway (Docker) | |
+| 4 | Virtual field layer: emulators, Modbus TCP, OPC UA, MQTT gateway (Docker) | native run validated; Docker run pending |
 | 5 | Edge inference service, InfluxDB historian, Grafana SCADA dashboard, alarms | |
 | 6 | Network-impairment study (tc netem): latency and packet loss vs diagnosis | |
 | 7 | Thesis writing and defence | |

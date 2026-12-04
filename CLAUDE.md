@@ -66,6 +66,9 @@ python scripts/e6_daes_dev.py                       # Phase 3a, CWRU dev only
 python scripts/fetch_paderborn.py                   # Paderborn (28 archives, MD5-checked) -> data/paderborn
 python scripts/fig9_paderborn_daes.py; python scripts/e7_paderborn_dev.py   # Phase 3b, Paderborn dev only
 python scripts/e8_peak_census.py; python scripts/e8_remedies.py; python scripts/e8_e5_recheck.py   # E8, dev only
+python scripts/e9_p2_dev_cv.py                      # P2 (Amendment 1): bearing-grouped CV on Paderborn dev
+pip install -e ".[field]"; python scripts/phase4_validate.py   # Phase 4, native (amqtt broker)
+docker compose up --build                           # Phase 4 with Mosquitto (needs .env, see .env.example)
 ```
 
 MATLAB (R2018a+, Signal Processing Toolbox; Predictive Maintenance Toolbox optional):
@@ -82,7 +85,7 @@ MATLAB (R2018a+, Signal Processing Toolbox; Predictive Maintenance Toolbox optio
 | 3b | Paderborn data, locked test split, E7 on the dev split; E8 interference diagnosis and remedies (`results/phase3/e8_dev_summary.md`): R3+R4+R5 = 62.0 % dev balanced accuracy, frozen configuration proposed | dev results in, awaiting review |
 | 3c | Final Paderborn test run (PDM_UNLOCK_TEST=1, once, on explicit instruction) | |
 | 3d | Learned fusion (physics evidence as network input), ablations, explainability | |
-| 4 | Virtual field layer: emulators, Modbus TCP, OPC UA, MQTT gateway (Docker) | |
+| 4 | Virtual field layer: emulators, Modbus TCP, OPC UA, MQTT gateway (Docker); `docs/architecture.md`, `results/phase4/summary.md` | native run validated; Docker run pending (daemon not started) |
 | 5 | Edge inference service, InfluxDB, Grafana SCADA dashboard, alarms | |
 | 6 | Network-impairment study (tc netem): latency, packet loss -> accuracy | |
 | 7 | Thesis | |
