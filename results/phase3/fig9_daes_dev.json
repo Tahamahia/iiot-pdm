@@ -1,0 +1,92 @@
+[
+ {
+  "bearing": "K001",
+  "class": "healthy",
+  "condition": "N15_M07_F10",
+  "nominal_rpm": 1500,
+  "mean_measured_rpm": 1499.596737452874,
+  "n_measurements": 20,
+  "n_windows_1s": 80,
+  "comb_evidence": {
+   "BPFI": 1.2179838418960571,
+   "BPFO": 1.1831539869308472,
+   "2BSF": 2.390993356704712
+  },
+  "strongest_channel": "2BSF"
+ },
+ {
+  "bearing": "KA01",
+  "class": "outer race (artificial)",
+  "condition": "N15_M07_F10",
+  "nominal_rpm": 1500,
+  "mean_measured_rpm": 1499.582706563149,
+  "n_measurements": 20,
+  "n_windows_1s": 80,
+  "comb_evidence": {
+   "BPFI": 1.5609368085861206,
+   "BPFO": 2.4119861125946045,
+   "2BSF": 2.330409288406372
+  },
+  "strongest_channel": "BPFO"
+ },
+ {
+  "bearing": "KI01",
+  "class": "inner race (artificial)",
+  "condition": "N15_M07_F10",
+  "nominal_rpm": 1500,
+  "mean_measured_rpm": 1499.5894692815102,
+  "n_measurements": 20,
+  "n_windows_1s": 80,
+  "comb_evidence": {
+   "BPFI": 1.7316097021102905,
+   "BPFO": 1.9137760400772095,
+   "2BSF": 2.1616766452789307
+  },
+  "strongest_channel": "2BSF"
+ },
+ {
+  "bearing": "K001",
+  "class": "healthy",
+  "condition": "N09_M07_F10",
+  "nominal_rpm": 900,
+  "mean_measured_rpm": 899.7530146109159,
+  "n_measurements": 20,
+  "n_windows_1s": 80,
+  "comb_evidence": {
+   "BPFI": 1.0285500288009644,
+   "BPFO": 1.0631486177444458,
+   "2BSF": 1.0875920057296753
+  },
+  "strongest_channel": "2BSF"
+ },
+ {
+  "bearing": "KA01",
+  "class": "outer race (artificial)",
+  "condition": "N09_M07_F10",
+  "nominal_rpm": 900,
+  "mean_measured_rpm": 899.6466752689272,
+  "n_measurements": 20,
+  "n_windows_1s": 80,
+  "comb_evidence": {
+   "BPFI": 1.2395457029342651,
+   "BPFO": 1.9564310312271118,
+   "2BSF": 1.0088895559310913
+  },
+  "strongest_channel": "BPFO"
+ },
+ {
+  "bearing": "KI01",
+  "class": "inner race (artificial)",
+  "condition": "N09_M07_F10",
+  "nominal_rpm": 900,
+  "mean_measured_rpm": 899.7429141599581,
+  "n_measurements": 20,
+  "n_windows_1s": 80,
+  "comb_evidence": {
+   "BPFI": 1.3415848016738892,
+   "BPFO": 1.1511069536209106,
+   "2BSF": 0.9790465235710144
+  },
+  "strongest_channel": "BPFI"
+ }
+]

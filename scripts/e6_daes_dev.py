@@ -23,20 +23,11 @@ import numpy as np
 
 from pdm.bearing import SKF_6205
 from pdm.datasets.protocols import CLASSES_4, L_WIN, SIZES, _signal, fault_size_dataset
-from pdm.dsp.daes import daes, daes_batch, harmonic_index
+from pdm.daes_rule import CombRule, comb
+from pdm.dsp.daes import daes, daes_batch
 
 INTERVALS = (2048, 4096, 8192, 12000)
 FS = 12_000
-
-
-def comb(D: np.ndarray) -> np.ndarray:
-    """Comb evidence per channel: mean over h = 1..3 of the largest DAES value within
-    +/-(1+h) cells of u = h. Shape (..., 3)."""
-    out = []
-    for h in (1, 2, 3):
-        c, w = harmonic_index(h), 1 + h
-        out.append(D[..., c - w:c + w + 1].max(-1))
-    return np.mean(out, 0)
 
 
 def rec_name(cls: str, size: str) -> str:
@@ -70,9 +61,8 @@ def part_b(root, log):
             x = x[:int(0.6 * len(x))]
             step = max(L // 4, 512)
             cal += [comb(daes(x[s:s + L], FS, rpm, SKF_6205)) for s in range(0, len(x) - L + 1, step)]
-        cal = np.array(cal)
-        mu, sd = cal.mean(0), cal.std(0) + 1e-6
-        thr = float(np.percentile(((cal - mu) / sd).max(1), 99))
+        rule = CombRule(99).fit(cal)       # the rule lives in pdm.daes_rule (logic unchanged)
+        thr = rule.threshold
         hits = {c: [] for c in range(4)}
         for size in SIZES:
             for ci, cls in enumerate(CLASSES_4):
@@ -81,9 +71,8 @@ def part_b(root, log):
                     if cls == "Normal":
                         x = x[int(0.6 * len(x)):]
                     for s in range(0, len(x) - L + 1, L):
-                        z = (comb(daes(x[s:s + L], FS, rpm, SKF_6205)) - mu) / sd
-                        hits[ci].append(int(1 + z.argmax()) if z.max() > thr else 0)
-                        hits[ci][-1] = hits[ci][-1] == ci
+                        pred = int(rule.predict(comb(daes(x[s:s + L], FS, rpm, SKF_6205))[None])[0])
+                        hits[ci].append(pred == ci)
         log({"part": "B", "model": "DAES_comb_calibrated", "interval_samples": L, "interval_s": L / FS,
              "threshold_z": thr, "n_per_class": [len(hits[c]) for c in range(4)],
              "recall": [float(np.mean(hits[c])) for c in range(4)]})

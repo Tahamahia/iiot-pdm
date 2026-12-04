@@ -59,3 +59,6 @@ class BearingGeometry:
 # CWRU test rig bearings (dimensions in inches, from the CWRU Bearing Data Center)
 SKF_6205 = BearingGeometry("SKF 6205-2RS JEM (drive end)", 9, 0.3126, 1.537)
 SKF_6203 = BearingGeometry("SKF 6203-2RS JEM (fan end)", 8, 0.2656, 1.122)
+# Paderborn test rig bearing (Lessmeier et al. 2016; dimensions in mm): 6203, 8 balls,
+# ball diameter 6.75 mm, pitch diameter 28.55 mm, contact angle 0 (results/phase3/NOTES.md)
+PADERBORN_6203 = BearingGeometry("6203 (Paderborn rig)", 8, 6.75, 28.55)

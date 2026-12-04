@@ -73,3 +73,11 @@ def test_kurtosis_gaussian_vs_impulsive():
     rng = np.random.default_rng(1)
     assert time_features(rng.standard_normal(100_000))["kurtosis"] == pytest.approx(3.0, abs=0.1)
     assert time_features(synthetic_bearing(100.0, snr_db=10))["kurtosis"] > 5
+
+
+def test_paderborn_6203_orders():
+    from pdm.bearing import PADERBORN_6203
+    o = PADERBORN_6203.fault_orders()
+    expected = {"BPFO": 3.0543, "BPFI": 4.9457, "2BSF": 3.9932, "FTF": 0.3818}
+    for k, v in expected.items():
+        assert abs(o[k] - v) < 5e-4, (k, o[k], v)

@@ -1,0 +1,32 @@
+{
+  "source": {
+    "dataset": "Paderborn University bearing dataset (Lessmeier et al. 2016)",
+    "mirror_doi": "10.5281/zenodo.15845309",
+    "zenodo_record": 15845309,
+    "license": "CC BY 4.0"
+  },
+  "note": "Pre-registered in results/phase3/NOTES.md before any Paderborn result was seen. The test sets are locked: pdm.datasets.paderborn loads them only with PDM_UNLOCK_TEST=1, set for the final run on the user's explicit instruction.",
+  "conditions": {
+    "N15_M07_F10": {"rpm": 1500, "torque_Nm": 0.7, "radial_force_N": 1000},
+    "N09_M07_F10": {"rpm": 900, "torque_Nm": 0.7, "radial_force_N": 1000},
+    "N15_M01_F10": {"rpm": 1500, "torque_Nm": 0.1, "radial_force_N": 1000},
+    "N15_M07_F04": {"rpm": 1500, "torque_Nm": 0.7, "radial_force_N": 400}
+  },
+  "geometry": {"name": "6203 (Paderborn rig)", "n_balls": 8, "ball_diameter_mm": 6.75,
+               "pitch_diameter_mm": 28.55, "contact_angle_deg": 0},
+  "vibration_fs_hz": 64000,
+  "dev": {
+    "healthy": ["K001", "K002", "K003"],
+    "outer": ["KA01", "KA03", "KA05", "KA06", "KA07", "KA09"],
+    "inner": ["KI01", "KI03", "KI05", "KI07", "KI08"]
+  },
+  "test": {
+    "healthy": ["K004", "K005", "K006"],
+    "outer": ["KA04", "KA15", "KA16", "KA22", "KA30"],
+    "inner": ["KI04", "KI14", "KI16", "KI17", "KI18", "KI21"]
+  },
+  "excluded": {
+    "combined_inner_outer": ["KB23", "KB24", "KB27"],
+    "not_in_mirror": ["KA08"]
+  }
+}
