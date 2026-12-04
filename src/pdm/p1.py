@@ -252,3 +252,213 @@ def group_decisions(z: np.ndarray, thr: float, key: list) -> tuple[list, np.ndar
         zm = np.median(zz, 0)
         out.append(1 + int(np.argmax(zm)) if np.median(zz.max(1)) > thr else 0)
     return keys, np.array(out)
+
+
+# ---- protocol (Amendment 2): fit on healthy calibration records, apply to evaluation records -------
+D_DOC_IBU_MTK = 29.05                     # mm, dataset documentation (results/phase3/e10_bearing_metadata.md)
+GEOM_KEYS = ("inc", "C2", "D29")
+# variant -> (geometry rule, calibration method). Geometry rule "doc" = C5: per-bearing documented
+# pitch diameter (29.05 mm -> key "D29", 28.55 mm -> key "inc").
+VARIANTS = {"incumbent": ("inc", "incumbent"), "C1": ("inc", "C1"), "C2": ("C2", "incumbent"),
+            "C5": ("doc", "incumbent"), "C1 + C2": ("C2", "C1"), "C1 + C5": ("doc", "C1")}
+
+
+def geometries() -> dict[str, tuple[BearingGeometry, float, float]]:
+    """The three tooth-centre models of Amendment 2: {key: (geometry, s_max, eps)}.
+    inc: 6203 with D = 28.55 mm at contact angle 0 and the CWRU slip window (E8);
+    C2:  the same bearing at alpha_eff (CWRU drive end) with the slip window re-estimated after
+         the same correction;
+    D29: the documented IBU / MTK pitch diameter 29.05 mm at contact angle 0, E8's slip window."""
+    s0, a = slip_window(0.0), alpha_eff()["alpha_eff_deg"]
+    s2 = slip_window(a)
+    return {"inc": (PADERBORN_6203, s0["s_max"], s0["eps"]),
+            "C2": (with_angle(PADERBORN_6203, a), s2["s_max"], s2["eps"]),
+            "D29": (BearingGeometry("6203 documented IBU/MTK", 8, 6.75, D_DOC_IBU_MTK), s0["s_max"], s0["eps"])}
+
+
+def geometry_key(rule: str, bearing: str, pitch_mm: dict[str, float]) -> str:
+    if rule != "doc":
+        return rule
+    d = pitch_mm[bearing]
+    if abs(d - D_DOC_IBU_MTK) < 1e-9:
+        return "D29"
+    assert abs(d - PADERBORN_6203.pitch_diameter) < 1e-9, (bearing, d)
+    return "inc"
+
+
+def record_features(args) -> tuple[dict, dict | None]:
+    """Tooth evidence of one record for every geometry key, and its census peaks if asked
+    (healthy calibration candidates only). args = (x float32, rpm, speed-channel mean, geoms, census?)."""
+    x, rpm, speed_mean, geoms, want_census = args
+    E = tooth_evidence(x, rpm, geoms)
+    return E, (census_peaks(x, FS, speed_mean) if want_census else None)
+
+
+def channel_values(D: dict, idx: np.ndarray, model: dict, pitch_mm: dict) -> np.ndarray:
+    """Gated channel values (n, 3) of records idx; each record uses the geometry its variant assigns
+    to its bearing and the gate table of that geometry at the record's condition."""
+    rule = VARIANTS[model["variant"]][0]
+    out = np.empty((len(idx), 3))
+    for j, i in enumerate(idx):
+        k = geometry_key(rule, D["bearing"][i], pitch_mm)
+        out[j] = channels(D["E"][k][i][None], model["gates"][k][D["cond"][i]][None])[0]
+    return out
+
+
+def calibrate_conditions(D: dict, idx: np.ndarray, model: dict, pitch_mm: dict) -> dict[str, Calibration]:
+    """Per-condition calibration (incumbent or C1) from the healthy records idx."""
+    C = channel_values(D, idx, model, pitch_mm)
+    cond, bear = D["cond"][idx], D["bearing"][idx]
+    method = VARIANTS[model["variant"]][1]
+    return {c: calibrate(C[cond == c], bear[cond == c], method) for c in sorted(set(cond))}
+
+
+def fit(D: dict, idx: np.ndarray, variant: str, geoms: dict, pitch_mm: dict, T: float = 4.0) -> dict:
+    """Everything P1 learns from the healthy calibration records idx, and nothing else:
+    fixed lines (census of these records), gate speeds (their mean record speed per condition),
+    gate tables (per geometry the variant can use), per-condition calibration."""
+    assert all(D["label"][i] == 0 and D["index"][i] <= N_CAL for i in idx), "calibration = healthy 1..12 only"
+    lines = fixed_lines([{**D["census"][i], "condition": D["cond"][i]} for i in idx])
+    conds = sorted(set(D["cond"][idx]))
+    cond_rpm = {c: float(np.mean([D["rpm"][i] for i in idx if D["cond"][i] == c])) for c in conds}
+    rule = VARIANTS[variant][0]
+    keys = {"D29", "inc"} if rule == "doc" else {rule}
+    model = {"variant": variant, "lines": lines, "cond_rpm": cond_rpm,
+             "gates": {k: gate_table(geoms[k][0], cond_rpm, lines, geoms[k][1], geoms[k][2], T) for k in sorted(keys)}}
+    model["calibration"] = calibrate_conditions(D, idx, model, pitch_mm)
+    return model
+
+
+def apply(D: dict, idx: np.ndarray, model: dict, pitch_mm: dict) -> tuple[np.ndarray, np.ndarray]:
+    """(z (n, 3), predicted class (n,)) of records idx: max z > threshold of the record's condition
+    -> 1 + argmax (1 inner, 2 outer, 3 ball), else 0."""
+    C = channel_values(D, idx, model, pitch_mm)
+    z, pred = np.empty_like(C), np.empty(len(idx), int)
+    for c, cal in model["calibration"].items():
+        s = D["cond"][idx] == c
+        z[s], pred[s] = cal.z(C[s]), cal.predict(C[s])
+    return z, pred
+
+
+def group_predict(D: dict, idx: np.ndarray, z: np.ndarray, model: dict) -> list[tuple]:
+    """C3: (bearing, condition, group, label, prediction) per group of 5 consecutive measurements."""
+    out = []
+    for c, cal in model["calibration"].items():
+        s = np.flatnonzero(D["cond"][idx] == c)
+        key = [(D["bearing"][idx[j]], (D["index"][idx[j]] - 1) // 5) for j in s]
+        keys, pred = group_decisions(z[s], cal.thr, key)
+        lab = {(D["bearing"][idx[j]], (D["index"][idx[j]] - 1) // 5): D["label"][idx[j]] for j in s}
+        out += [(b, c, g, int(lab[(b, g)]), int(p)) for (b, g), p in zip(keys, pred)]
+    return out
+
+
+# ---- scoring ------------------------------------------------------------------------------------------
+def class_of(bearing: str) -> int:
+    return 0 if bearing.startswith("K0") else (1 if bearing.startswith("KI") else 2)
+
+
+def balanced(acc: dict[str, float]) -> float:
+    """Mean over the three classes of the mean per-bearing accuracy (each bearing weighs equally
+    within its class, each class equally overall)."""
+    return float(np.mean([np.mean([v for b, v in acc.items() if class_of(b) == c]) for c in range(3)]))
+
+
+def bootstrap(acc: dict[str, float], n: int = 20_000, seed: int = 0) -> dict:
+    """95 % percentile interval of the balanced accuracy when bearings are resampled with replacement
+    within each class (the bearing, not the record, is the independent unit)."""
+    rng = np.random.default_rng(seed)
+    by = {c: np.array([acc[b] for b in sorted(acc) if class_of(b) == c]) for c in range(3)}
+    draws = np.mean([by[c][rng.integers(0, len(by[c]), (n, len(by[c])))].mean(1) for c in range(3)], 0)
+    lo, hi = np.percentile(draws, [2.5, 97.5])
+    return {"point": balanced(acc), "lo": float(lo), "hi": float(hi), "n_resamples": n, "seed": seed}
+
+
+def score(rows: list[tuple]) -> dict:
+    """rows = (fold, bearing, condition, label, prediction). A bearing evaluated in several folds gets
+    the mean of its per-fold accuracies (per bearing and per bearing x condition)."""
+    from collections import defaultdict
+    hit = defaultdict(list)
+    for f, b, c, y, p in rows:
+        hit[(f, b, c)].append(p == y)
+    bc = defaultdict(list)
+    for (f, b, c), v in hit.items():
+        bc[(b, c)].append(float(np.mean(v)))
+    per_bc = {k: float(np.mean(v)) for k, v in bc.items()}
+    bears, conds = sorted({b for b, _ in per_bc}), sorted({c for _, c in per_bc})
+    per_b = {b: float(np.mean([per_bc[(b, c)] for c in conds if (b, c) in per_bc])) for b in bears}
+    recall = {c: float(np.mean([v for b, v in per_b.items() if class_of(b) == c])) for c in range(3)}
+    per_cond = {c: {k: float(np.mean([per_bc[(b, c)] for b in bears if class_of(b) == k and (b, c) in per_bc]))
+                    for k in range(3)} for c in conds}
+    conf = np.zeros((3, 4))
+    nf = defaultdict(set)
+    for f, b, c, y, p in rows:
+        nf[b].add(f)
+    for f, b, c, y, p in rows:
+        conf[y, p] += 1 / len(nf[b])          # a bearing scored in k folds counts 1/k per fold
+    return {"balanced_acc": balanced(per_b), "recall": recall, "per_bearing": per_b,
+            "per_condition": {c: {**v, "balanced": float(np.mean(list(v.values())))} for c, v in per_cond.items()},
+            "confusion": conf.tolist(), "n_rows": len(rows), "bootstrap": bootstrap(per_b)}
+
+
+def build(M: list, geoms: dict, jobs: int = 8) -> dict:
+    """Per-record arrays of a list of pdm.datasets.paderborn.Measurement (loaded with side=("speed",)):
+    bearing, cond, index, label, rpm (mean measured speed, used for the evidence and the gate speed),
+    E = {geometry key: (n, 3, 3) tooth evidence}, census = SES peaks of the healthy records 1..12
+    (None for the others; computed with the speed channel's mean, as scripts/e8_peak_census.py)."""
+    from concurrent.futures import ProcessPoolExecutor
+    assert all(m.fs == FS for m in M), "expected 64 kHz vibration"
+    want = [m.label == 0 and m.index <= N_CAL for m in M]
+    args = [(m.x, m.rpm, float(m.side["speed"][0].mean()), geoms, w) for m, w in zip(M, want)]
+    with ProcessPoolExecutor(jobs) as ex:
+        res = list(ex.map(record_features, args, chunksize=2))
+    return {"bearing": np.array([m.bearing for m in M]), "cond": np.array([m.condition for m in M]),
+            "index": np.array([m.index for m in M]), "label": np.array([m.label for m in M]),
+            "rpm": np.array([m.rpm for m in M]),
+            "E": {k: np.stack([r[0][k] for r in res]) for k in geoms}, "census": [r[1] for r in res]}
+
+
+def pitch_table(path="results/phase3/e10_bearing_metadata.json") -> dict[str, float]:
+    """Documented pitch diameter (mm) of every dev / test bearing (installation metadata, C5)."""
+    import json
+    return {r["bearing"]: float(r["pitch_mm"]) for r in json.load(open(path)) if r["split"] in ("dev", "test")}
+
+
+def lohbo(D: dict, variant: str, geoms: dict, pitch_mm: dict, healthy=("K001", "K002", "K003")) -> dict:
+    """Dev reference of the primary protocol (Amendment 2): leave one healthy bearing out. Fold h
+    calibrates on the other healthy bearings' measurements 1..12 and evaluates bearing h (all
+    measurements) and every faulty bearing (all measurements)."""
+    rows, groups, folds = [], [], []
+    for h in healthy:
+        cal = np.flatnonzero((D["label"] == 0) & (D["bearing"] != h) & (D["index"] <= N_CAL)
+                             & np.isin(D["bearing"], healthy))
+        ev = np.flatnonzero((D["bearing"] == h) | (D["label"] > 0))
+        m = fit(D, cal, variant, geoms, pitch_mm)
+        z, pred = apply(D, ev, m, pitch_mm)
+        rows += [(h, D["bearing"][i], D["cond"][i], int(D["label"][i]), int(p)) for i, p in zip(ev, pred)]
+        groups += [(h, b, c, y, p) for b, c, g, y, p in group_predict(D, ev, z, m)]
+        folds.append({"held_out": h, "model": model_dict(m), "n_cal": int(len(cal)), "n_eval": int(len(ev))})
+    return {"rows": rows, "groups": groups, "folds": folds}
+
+
+def commissioning(D: dict, variant: str, geoms: dict, pitch_mm: dict, healthy=("K001", "K002", "K003"),
+                  model: dict | None = None) -> dict:
+    """Secondary protocol: calibrate on the healthy bearings' measurements 1..12, evaluate their
+    measurements 13..20 and every faulty record (on dev this is E8's protocol). If a frozen model is
+    given, only its per-condition calibration is recomputed (lines, gates, gate speeds stay)."""
+    cal = np.flatnonzero((D["label"] == 0) & (D["index"] <= N_CAL) & np.isin(D["bearing"], healthy))
+    ev = np.flatnonzero((np.isin(D["bearing"], healthy) & (D["index"] > N_CAL)) | (D["label"] > 0))
+    if model is None:
+        m = fit(D, cal, variant, geoms, pitch_mm)
+    else:
+        m = {**model, "calibration": None}
+        m["calibration"] = calibrate_conditions(D, cal, m, pitch_mm)
+    z, pred = apply(D, ev, m, pitch_mm)
+    return {"rows": [("all", D["bearing"][i], D["cond"][i], int(D["label"][i]), int(p)) for i, p in zip(ev, pred)],
+            "model": model_dict(m), "model_obj": m}
+
+
+def model_dict(m: dict) -> dict:
+    """JSON form of a fitted model (every number P1 uses)."""
+    return {"variant": m["variant"], "fixed_lines_hz": m["lines"], "gate_rpm": m["cond_rpm"],
+            "gates": {k: {c: g.astype(int).tolist() for c, g in t.items()} for k, t in m["gates"].items()},
+            "calibration": {c: cal.as_dict() for c, cal in m["calibration"].items()}}
