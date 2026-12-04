@@ -157,7 +157,10 @@ def record_evidence(args):
                     Sn = R.notch(f, Sn, lines2, half, medh)
                 L = R.log_level(f, Sn, frx)
                 out[(src, bnd, nt, "cells")] = R.cells_evidence(f, L, frx, ORDERS)
-                out[(src, bnd, nt, "R3")] = R.tooth_evidence(f, L, frx, ORDERS, s_max, eps, T)
+                # R3 tooth width D = 1/(T f_r) orders. On the R1b path the axis is already in orders
+                # (frx = 1), so the record length must be given in revolutions, T f_r (E10 / 1.4 fix: it
+                # was given in seconds, which made D 1/f_r times too wide on the R1b path only).
+                out[(src, bnd, nt, "R3")] = R.tooth_evidence(f, L, frx, ORDERS, s_max, eps, T if src == "raw" else T * fr)
                 if src == "raw" and bnd == "full" and nt == "none":
                     extra = {f"{d}_h{h}_offset_pct": R.peak_offset(f, L, frx, h * ORDERS[d])
                              for d in ("BPFO", "BPFI") for h in (1, 2, 3)}
@@ -227,6 +230,7 @@ def main():
     setup["fixed_lines_hz"] = fixed
     setup["fixed_lines_from_n_records"] = n_census
     M = P.load("dev", root=a.data, side=("speed",))                    # never "test"
+    assert all(m.fs == FS for m in M), "expected 64 kHz vibration in every measurement (E10 / 1.4)"
     cal = [m for m in M if m.label == 0 and m.index <= N_CAL]
     band, sk_table = sk_band(cal)
     setup["R6_band"] = band

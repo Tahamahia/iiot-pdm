@@ -87,7 +87,10 @@ def main():
     folds = json.loads(FOLDS.read_text())["folds"]
     fold_of = {b: i for i, f in enumerate(folds) for cls in f.values() for b in cls}
     M = P.load("dev", root=a.data)                                     # never "test"
+    listed = [b for f in folds for cls in f.values() for b in cls]
+    assert len(listed) == len(set(listed)), "folds must be disjoint (E10 / 1.4)"
     assert set(fold_of) == {m.bearing for m in M}, "every dev bearing must be in exactly one fold"
+    assert all(m.fs == FS for m in M), "expected 64 kHz vibration in every measurement (E10 / 1.4)"
     y_rec = np.array([m.label for m in M])
     f_rec = np.array([fold_of[m.bearing] for m in M])
     cond = np.array([m.condition for m in M]); bear = np.array([m.bearing for m in M])

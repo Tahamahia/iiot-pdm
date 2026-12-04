@@ -114,9 +114,11 @@ Settings, fixed before scoring:
 | R2 + R3 + R4 + R5 | 61.8 | 95.8 / 31.0 / 58.5 | 0.0 | 74.5 | 45.6 | 66.6 | 60.5 |
 | R1 + R2 + R3 + R4 + R5 | 61.6 | 95.8 / 30.8 / 58.3 | 0.0 | 74.2 | 45.6 | 66.2 | 60.5 |
 | R3 + R4 | 60.7 | 95.8 / 29.5 / 56.7 | 0.0 | 69.4 | 46.2 | 66.1 | 61.0 |
-| best variant with R1b | 51.6 | 94.8 / 39.2 / 20.8 | 0.0 | 49.2 | 48.3 | 53.8 | 55.1 |
+| best variant with R1b (corrected, E10 / 1.4) | 61.0 | 96.9 / 32.2 / 53.8 | 0.0 | 74.2 | 46.8 | 62.3 | 60.6 |
 
-The best variant with R1b is R1b + R2 + R4 + R5. All 128 variants are in `e8_remedies.md`.
+The best variant with R1b is R1b + R3 + R4 + R5. All 128 variants are in `e8_remedies.md`.
+
+**Erratum (E10 / 1.4, fresh-eyes audit).** In the first E8 run the R3 tooth width on the R1b (angle-domain) path was computed with the record length in seconds instead of revolutions, so the 32 R1b + R3 variants used teeth 1/f_r times too wide. Corrected and re-run: those 32 rows changed (the best, R1b + R3 + R4 + R5, from 51.1 to 61.0 %); the other 96 rows are identical; the best R1b variant was R1b + R2 + R4 + R5 (51.6 %) before. The selection is unchanged (R3 + R4 + R5, 62.0 %). Details: `e10_audit.md`.
 
 **Selection:** the rule was fixed before the run: the fewest remedies within 1 pp of the best
 (62.0 %). It picks R3 + R4 + R5; the 4-remedy variant with R1 ties at 62.0 % but uses one more
