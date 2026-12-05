@@ -70,6 +70,8 @@ python scripts/e9_p2_dev_cv.py                      # P2 (Amendment 1): bearing-
 python scripts/e10_p1_dev.py; python scripts/e10_candidates.py   # Amendment 2: LOHBO dev reference, candidates
 python scripts/e10_freeze.py                        # writes configs/final_test_v1.json (dev only)
 python scripts/final_test.py --dry-run-dev          # must reproduce the dev reference; never touches test
+python scripts/final_test_subsets.py --dry-run-dev  # Amendment 3 S1 / S2 mechanics on the dry-run output
+python scripts/e10_geometry.py                      # physics note (dev only): peak offsets, gating margins
 pip install -e ".[field]"; python scripts/phase4_validate.py   # Phase 4, native (amqtt broker)
 docker compose up --build                           # Phase 4 with Mosquitto (needs .env, see .env.example)
 python scripts/phase4_docker_check.py               # checks the running stack from the host (120 s)
