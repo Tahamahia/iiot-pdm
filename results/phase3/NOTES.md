@@ -175,3 +175,47 @@ All other settings are the incumbent's, R3 + R4 + R5.
 * C4 is adopted only if its CV mean beats the better single P2 model (by CV mean) by more than 1 pp.
 * Every candidate is reported, adopted or not, with its E8-protocol score next to it.
 * After this, `configs/final_test_v1.json` freezes the result.
+
+## Amendment 3 (2026-12-05): pre-declared subset analyses and known limitations (before the test)
+
+Written before the final test run. The test split is still locked and `PDM_UNLOCK_TEST` has never
+been set. Nothing here changes the frozen method: `configs/final_test_v1.json` and every file it
+hashes stay as they are, and the headline stays the P1 primary result of Amendment 2. The subset
+analyses are computed after the run, from `results/phase3c/final_test.jsonl`, by
+`scripts/final_test_subsets.py` (committed before the GO, not changed after it), and are reported
+after the primary.
+
+### S1, pre-declared secondary analysis: by manufacturer
+
+* Groups, from the dataset's bearing documentation (installation metadata, not labels;
+  `results/phase3/e10_bearing_metadata.json`):
+  * FAG: KA04, KA15 (outer), KI16, KI21 (inner);
+  * IBU / MTK: every other faulty test bearing (KA16, KA22, KA30; KI04, KI14, KI17, KI18).
+* Reason: the dev split has no FAG bearing, and the documentation gives FAG a pitch diameter of
+  28.55 mm against 29.05 mm for IBU / MTK. All three healthy test bearings (K004–K006) are IBU.
+* Per group G:
+  * inner recall_G and outer recall_G = mean per-bearing accuracy over G's inner / outer bearings;
+  * balanced accuracy_G = mean of (healthy recall of all healthy test bearings, inner recall_G,
+    outer recall_G): the healthy recall is shared by both groups.
+* 95 % bearing-bootstrap interval as in the frozen reporting (20 000 resamples, seed 0, bearings
+  resampled within class) over the healthy bearings plus G's faulty bearings.
+
+### S2, pre-declared sensitivity analysis: without the multiple-damage bearings
+
+* The primary metrics (balanced accuracy, recall per class, bootstrap interval) recomputed without
+  KI04 and KI14, whose fact sheets also list an outer-race damage (true class kept as inner in the
+  primary, as pre-registered).
+
+Both S1 and S2 are computed for P1 primary, P1 secondary, P2 LogReg_DAES and P2 WDCNN (seeds
+pooled for the interval, per-seed balanced accuracy alongside), from the per-bearing accuracies
+in the final run's jsonl.
+
+### Known limitations, recorded before the test
+
+* (a) The frozen geometry uses D = 28.55 mm (contact angle 0) for every bearing, although the
+  documentation gives 29.05 mm for IBU / MTK (C5 tested this on dev and was rejected).
+* (b) The R4 separability check (`pdm.diagnosability.assess`) compares interferers with the tooth
+  window ± one bin (1/T), not with the Hann main lobe (± 2 bins). An interferer 1–2 bins outside
+  the window can still leak into it.
+* (c) Any post-test analysis of (a) or (b) is labelled exploratory and cannot change the reported
+  primary, secondary, S1 or S2 numbers.
