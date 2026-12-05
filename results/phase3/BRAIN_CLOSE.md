@@ -72,6 +72,11 @@ With 3 healthy, 5 inner and 6 outer dev bearings, each interval reaches about 13
 * **Inner race.** LOHBO inner recall is 40.2 %. KI03 scores 8.8 % and KI05 25.8 %.
 * **900 rpm.** LOHBO balanced accuracy is 45.9 % at N09_M07_F10, against 61.9–73.3 % at 1500 rpm.
 * **Ball faults are not diagnosable on the 6203.** 2BSF lies on 4× = f_e at D = 28.55 mm and is gated at every condition. A ball prediction is counted wrong.
-* **Pitch diameter.** The documentation gives 29.05 mm for the IBU / MTK bearings. The frozen 28.55 mm (C5 was rejected) fits KA01's measured BPFO only together with an ≈ 8.5° contact angle (`e10_close.md` §3).
+* **Pitch diameter.** The documentation gives 29.05 mm for the IBU / MTK bearings; the frozen configuration uses 28.55 mm for every bearing (C5 was rejected on dev). The physics note (`e10_geometry.md`, dev only) finds clear defect peaks on three dev bearings, all MTK (KA01, KI01, KI03); no IBU faulty bearing passes its clear-peak criterion. KA01's BPFO sits at +0.32 % against 28.55 mm. Two explanations fit that, and they predict different BPFI offsets: A, 28.55 mm with an ≈ 8.2° contact angle (BPFI −0.19 %); B, 29.05 mm with ≈ 0.22 % slip (BPFI −0.55 %). The pre-set inner-race test returns "supports B", but it rests on two bearings that disagree: KI01 (7 teeth) sits at −0.21 %, matching A, and KI03 (a single h3 tooth) at −0.92 %. The geometry question is therefore not settled on dev. The FAG test bearings are documented at 28.55 mm; S1 of Amendment 3 reports them separately.
+* **Gating margin.** 6 of the 18 frozen separable teeth have an interferer within 2 bins (the Hann main lobe) of the tooth window (`e10_geometry.md` §3):
+  * BPFI h1 at every condition (5x: 0.59 bins at 900 rpm, 1.64 at 1500 rpm);
+  * BPFI h2 at 900 rpm (the 147.22 Hz line, 1.77 bins);
+  * BPFO h1 at 900 rpm (3x, 1.74 bins).
+  This is limitation (b) of Amendment 3; the frozen gates are unchanged.
 * **Test-split facts from the documentation only.** KI04 and KI14 also carry an outer-race damage. KA04, KA15, KI16 and KI21 are FAG bearings.
 * **E6 is not bit-reproducible** (see above). R1b is unreliable on the 60 records whose vibration outlasts the speed channel. R1b is not part of the frozen pipeline.
