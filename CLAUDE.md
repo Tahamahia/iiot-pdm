@@ -89,7 +89,7 @@ MATLAB (R2018a+, Signal Processing Toolbox; Predictive Maintenance Toolbox optio
 | 2b | Unseen bearings: CWRU fan end (SKF 6203, E5) | done |
 | 3a | DAES, harmonic-detector ablation, decision interval (E6, CWRU dev only) | done |
 | 3b | Paderborn data, locked test split, E7 on the dev split; E8 interference diagnosis and remedies (R3+R4+R5); P2 (Amendment 1); E10 verification and Amendment 2: LOHBO dev reference P1 62.0 % [49.1, 75.6], candidates C1-C5 and C4 rejected by the pre-set rule, pipeline frozen in `configs/final_test_v1.json`, dry run reproduces the dev reference (`results/phase3/BRAIN_CLOSE.md`) | closed |
-| 3c | Final Paderborn test run: `PDM_UNLOCK_TEST=1 python scripts/final_test.py`, once, on the owner's explicit instruction | waiting for the owner's GO |
+| 3c | Final Paderborn test run: `PDM_UNLOCK_TEST=1 python scripts/final_test.py`, once, on the owner's explicit instruction | done (2026-12-05), see results/phase3c/final_test.md |
 | 3d | Learned fusion (physics evidence as network input), ablations, explainability | folded into P2 (LogReg on DAES evidence; ensemble C4 rejected) |
 | 4 | Virtual field layer: emulators, Modbus TCP, OPC UA, MQTT gateway (Docker); `docs/architecture.md`, `results/phase4/summary.md` | native run and Docker Compose run (Mosquitto 2, password auth; `results/phase4/docker_check.md`) validated |
 | 5 | Edge inference service, InfluxDB, Grafana SCADA dashboard, alarms | paused until 3c is done |
