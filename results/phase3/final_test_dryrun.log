@@ -1,9 +1,9 @@
-[2026-12-05 00:17:15] DRY RUN on dev; config configs\final_test_v1.json (8ea89eb93201)
-[2026-12-05 00:17:15] preflight ok: 14 sources, 4 models, clean tree, HEAD 9e123ae, code commit 84e370a
-[2026-12-05 00:18:50] P1 features of 1120 dev records
-[2026-12-05 00:18:50] P1 model recomputed from 144 dev calibration records equals the frozen config: {'fixed_lines_hz': True, 'gate_rpm': True, 'gates': True, 'calibration': True}
-[2026-12-05 00:18:50] dev reference reproduced exactly: {'P1 primary': True, 'P1 primary, C3 groups': True, 'P1 secondary': True}
-[2026-12-05 00:20:24] P2 predictions for 1120 records (25832 WDCNN windows)
-[2026-12-05 00:20:24] LogReg refitted on dev vs frozen coefficients: max abs diff 0
-[2026-12-05 00:20:24] all results computed in 3.1 min; writing
-[2026-12-05 00:20:24] wrote results\phase3\final_test_dryrun.md / .jsonl / .log
+[2026-12-05 02:20:56] DRY RUN on dev; config configs\final_test_v1.json (8ea89eb93201)
+[2026-12-05 02:20:56] preflight ok: 14 sources, 4 models, clean tree, HEAD c1400e3, code commit 84e370a
+[2026-12-05 02:22:39] P1 features of 1120 dev records
+[2026-12-05 02:22:39] P1 model recomputed from 144 dev calibration records equals the frozen config: {'fixed_lines_hz': True, 'gate_rpm': True, 'gates': True, 'calibration': True}
+[2026-12-05 02:22:39] dev reference reproduced exactly: {'P1 primary': True, 'P1 primary, C3 groups': True, 'P1 secondary': True}
+[2026-12-05 02:24:15] P2 predictions for 1120 records (25832 WDCNN windows)
+[2026-12-05 02:24:15] LogReg refitted on dev vs frozen coefficients: max abs diff 0
+[2026-12-05 02:24:15] all results computed in 3.3 min; writing
+[2026-12-05 02:24:15] wrote results\phase3\final_test_dryrun.md / .jsonl / .log
