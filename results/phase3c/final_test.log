@@ -1,0 +1,8 @@
+[2026-12-05 22:32:29] FINAL TEST; config configs\final_test_v1.json (8ea89eb93201)
+[2026-12-05 22:32:30] preflight ok: 14 sources, 4 models, clean tree, HEAD 97ad131, code commit 84e370a
+[2026-12-05 22:34:06] P1 features of 1120 dev records
+[2026-12-05 22:34:06] P1 model recomputed from 144 dev calibration records equals the frozen config: {'fixed_lines_hz': True, 'gate_rpm': True, 'gates': True, 'calibration': True}
+[2026-12-05 22:35:51] P1 features of 1120 test records
+[2026-12-05 22:37:25] P2 predictions for 1120 records (25808 WDCNN windows)
+[2026-12-05 22:37:25] all results computed in 4.9 min; writing
+[2026-12-05 22:37:25] wrote results\phase3c\final_test.md / .jsonl / .log
