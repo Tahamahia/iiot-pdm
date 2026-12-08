@@ -1,0 +1,8 @@
+EXPLORATORY
+[2026-12-08 14:52:28] EXPLORATORY post-test analysis; the test split is loaded under the post-3c policy (CLAUDE.md)
+[2026-12-08 14:54:21] P1 features of 1120 test records
+[2026-12-08 14:54:21] a) P1 primary recomputed: per-bearing accuracies equal the stored ones: True
+[2026-12-08 14:55:25] c) peaks of 880 faulty test records
+[2026-12-08 14:55:38] d) WDCNN record votes reproduce the stored per-bearing accuracies: {'WDCNN_seed0': True, 'WDCNN_seed1': True, 'WDCNN_seed2': True}
+[2026-12-08 14:56:12] d) signal features of 960 records
+[2026-12-08 14:56:12] all parts computed in 3.7 min; writing to results/phase3c/exploratory/
