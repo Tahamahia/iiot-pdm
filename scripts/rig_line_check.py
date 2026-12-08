@@ -220,7 +220,7 @@ def write_md():
           "into the +/-1-bin window). Context only, not part of the verdict.", "",
           "| Condition | " + " | ".join(rig + own) + " |", "|---|" + "---|" * (len(rig) + len(own))]
     for c, d in PX.items():
-        o.append(f"| {c} | " + " | ".join(f"{d[k]['median_bins']:.1f}" + (f" ({100 * d[k]['lt2_frac']:.0f} % < 2)"
+        o.append(f"| {c} | " + " | ".join(f"{d[k]['median_bins']:.1f}" + (f" ({100 * d[k]['lt2_frac']:.1f} % < 2)"
                                                                            if d[k]["lt2_frac"] > 0 else "") for k in rig + own) + " |")
     o += ["", "Per-record values (bearing, condition, measurement, speed, prominence at every line, interferer distance): "
           "line 6 (`records`).", ""]
