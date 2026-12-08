@@ -41,6 +41,7 @@ Machinery Using Vibration Analysis and Edge Machine Learning.*
   the test split only when `PDM_UNLOCK_TEST=1`. Never set it, not even in a test, except for the
   single final run, and only on the project owner's explicit instruction. Every model and setting
   is chosen on the dev split.
+* After Phase 3c, the test split may be loaded only for analyses written to results/phase3c/exploratory/, each file headed EXPLORATORY; reported numbers never change.
 * **Two implementations of WDCNN** exist (`models/wdcnn.py` PyTorch for GPU, `models/wdcnn_jax.py`
   JAX for CPU). Keep them architecturally identical, including the initialiser (He normal, zero
   biases) and AdaBN: exact population statistics of the whole unlabelled target set, layer by
