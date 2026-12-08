@@ -219,3 +219,70 @@ in the final run's jsonl.
   the window can still leak into it.
 * (c) Any post-test analysis of (a) or (b) is labelled exploratory and cannot change the reported
   primary, secondary, S1 or S2 numbers.
+
+## Phase 3c execution record (2026-12-05)
+
+Written after the final run, from the agent session that executed it. Documentation only: nothing
+here changes a reported number, the frozen config or any frozen file.
+
+### First attempt (aborted; nothing written or scored)
+
+* Command: `PDM_UNLOCK_TEST=1 python scripts/final_test.py` (`.venv` interpreter), started
+  2026-12-05 22:11:54, HEAD 97ad131.
+* How far it got (its stdout; `final_test.py` keeps the log in memory and writes nothing before
+  every result is computed):
+  ```
+  [2026-12-05 22:11:54] FINAL TEST; config configs\final_test_v1.json (8ea89eb93201)
+  [2026-12-05 22:11:54] preflight ok: 14 sources, 4 models, clean tree, HEAD 97ad131, code commit 84e370a
+  [2026-12-05 22:13:52] P1 features of 1120 dev records
+  [2026-12-05 22:13:52] P1 model recomputed from 144 dev calibration records equals the frozen config: {'fixed_lines_hz': True, 'gate_rpm': True, 'gates': True, 'calibration': True}
+  ```
+  It then failed while loading the test split, before any test feature, prediction or score:
+  ```
+  Traceback (most recent call last):
+    File "...\iiot-pdm\scripts\final_test.py", line 302, in <module>
+      main()
+      ~~~~^^
+    File "...\iiot-pdm\scripts\final_test.py", line 249, in main
+      test = P.load("test", root=a.data, side=("speed",))
+    File "...\iiot-pdm\src\pdm\datasets\paderborn.py", line 85, in load
+      extra = {k: (z[k].astype(np.float32), float(z[f"{k}_fs"])) for k in names}
+                   ~^^^
+    File "C:\Python313\Lib\site-packages\numpy\lib\_npyio_impl.py", line 261, in __getitem__
+      raise KeyError(f"{key} is not a file in the archive")
+  KeyError: 'speed is not a file in the archive'
+  ```
+  (exit code 1; `PDM_UNLOCK_TEST` was removed afterwards.)
+* Nothing was written: `results/phase3c/` did not exist after the crash, no `final_test.jsonl`,
+  `.md` or `.log` was produced, and no test record was classified or scored. The attempt was not
+  repeated until the owner decided.
+
+### Cause and remedy (owner-authorized)
+
+* The 14 test bearings' cached `.npz` files (`data/paderborn/<bearing>/`, git-ignored) were in the
+  old cache format (v1: vibration only). The dev bearings had been re-converted to v2 (vibration
+  plus side channels such as `speed`) during E8; the test bearings had not, because the test
+  split was locked and never loaded.
+* The owner authorized re-converting them to v2 with the same converter used for dev:
+  `python scripts/fetch_paderborn.py --only K004 K005 K006 KA04 KA15 KA16 KA22 KA30 KI04 KI14 KI16 KI17 KI18 KI21 --jobs 1 --md5-log <scratch copy>`.
+  Every bearing: v2, 80 of 80 measurements converted.
+* The MD5 checksums of the raw archives were unchanged (identical to the pre-registered values),
+  and `results/phase3/paderborn_md5.log` was not modified (the converter's MD5 log was written to a
+  scratch copy and compared: identical). No source, script, config or model was changed.
+
+### The single complete run
+
+* 2026-12-05 22:32:29 – 22:37:25 (runtime 4.9 min), HEAD 97ad131.
+* Preflight passed: `preflight ok: 14 sources, 4 models, clean tree, HEAD 97ad131, code commit 84e370a`.
+* The frozen P1 model recomputed from the dev calibration records equalled the config (all True);
+  1120 test records; P2 on 25808 WDCNN windows; no WARNING or ERROR line in the log or output.
+* Outputs committed unchanged in 4ed10df (`results/phase3c/final_test.{jsonl,log,md}` and
+  `final_test_subsets.{jsonl,md}`); `PDM_UNLOCK_TEST` was removed after the run.
+
+### Rounding note
+
+* P1 secondary outer recall is shown as 49.3 % in `results/phase3c/final_test.md` and 49.2 % in
+  `results/phase3c/final_test_subsets.md`. Both are the same value, 49.25 %, on a rounding
+  boundary: `final_test.jsonl` stores `49.25000000000001` (mean computed with `np.mean`), the
+  subset script obtains `49.25` (mean computed as sum / count). Neither file is changed; the
+  stored value is the reference.
