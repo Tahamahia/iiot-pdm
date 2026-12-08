@@ -1,0 +1,221 @@
+# Environment record 2026-12-08
+
+Interpreter that ran the final test (results/phase3/NOTES.md, Phase 3c execution record: `.venv`).
+Recorded read-only by scripts/env_record.py: nothing in the environment was installed, removed or changed.
+
+## Interpreter
+
+python 3.13.7 (tags/v3.13.7:bcee1c3, Aug 14 2025, 14:15:11) [MSC v.1944 64 bit (AMD64)]
+implementation CPython; platform Windows-11-10.0.26200-SP0
+executable <repo>\.venv\Scripts\python.exe
+sys.prefix <repo>\.venv
+sys.base_prefix C:\Python313
+pip: pip 25.2 from <repo>\.venv\Lib\site-packages\pip (python 3.13)
+git HEAD when recorded: fa56bdcaf59033f428036c1c9b195961c6239748
+
+## .venv/pyvenv.cfg (verbatim)
+
+home = C:\Python313
+include-system-site-packages = true
+version = 3.13.7
+executable = C:\Python313\python.exe
+command = C:\Python313\python.exe -m venv --system-site-packages <repo>\.venv
+
+## Where the key packages are imported from
+
+include-system-site-packages = true: a package not installed in .venv is imported from the base interpreter's
+site-packages (this is why the first-attempt traceback in NOTES.md shows numpy under C:\Python313).
+
+numpy          2.2.6        base interpreter C:\Python313\Lib\site-packages
+scipy          1.16.1       base interpreter C:\Python313\Lib\site-packages
+pandas         2.3.1        base interpreter C:\Python313\Lib\site-packages
+matplotlib     3.10.9       base interpreter C:\Python313\Lib\site-packages
+scikit-learn   1.8.0        base interpreter C:\Python313\Lib\site-packages
+torch          2.15.0+cu132 .venv            <repo>\.venv\Lib\site-packages
+jax            0.12.1       .venv            <repo>\.venv\Lib\site-packages
+jaxlib         0.12.1       .venv            <repo>\.venv\Lib\site-packages
+paho-mqtt      2.2.0        .venv            <repo>\.venv\Lib\site-packages
+pymodbus       3.11.4       .venv            <repo>\.venv\Lib\site-packages
+asyncua        2.1.0        .venv            <repo>\.venv\Lib\site-packages
+amqtt          0.12.2       .venv            <repo>\.venv\Lib\site-packages
+PyYAML         6.0.2        base interpreter C:\Python313\Lib\site-packages
+psutil         7.0.0        base interpreter C:\Python313\Lib\site-packages
+pytest         9.2.0        .venv            <repo>\.venv\Lib\site-packages
+pdm            0.1.0        .venv            <repo>\.venv\Lib\site-packages
+
+## Packages whose install metadata changed after the final run (2026-12-05 22:32)
+
+none
+
+## pip freeze --local (installed in .venv itself)
+
+aiosqlite==0.22.1
+amqtt==0.12.2
+annotated-doc==0.0.7
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.2.0
+asyncua==2.1.0
+cffi==2.1.1
+colorama==0.4.6
+cryptography==51.0.1
+dacite==1.9.3
+iniconfig==2.3.1
+jax==0.12.1
+jaxlib==0.12.1
+markdown-it-py==4.3.0
+mdurl==0.1.2
+ml_dtypes==0.7.0
+opt_einsum==3.4.0
+paho-mqtt==2.2.0
+-e git+https://github.com/Tahamahia/iiot-pdm.git@fa56bdcaf59033f428036c1c9b195961c6239748#egg=pdm
+pluggy==1.7.0
+pwdlib==0.4.2
+Pygments==2.21.0
+pymodbus==3.11.4
+pytest==9.2.0
+rich==15.0.0
+shellingham==1.5.4
+sortedcontainers==2.4.0
+torch @ file:///C:/Users/TAHAMA~1/AppData/Local/Temp/claude/f47d056048eb84c5/59803d5b-5d04-4da6-b1ab-add8f50ff0ab/scratchpad/wheels/torch-2.15.0%2Bcu132-cp313-cp313-win_amd64.whl#sha256=7b54774dedca2a1147f1ae47451d9a8a7e88b80665fc505bf6a4f1f427d21e97
+transitions==0.9.3
+typer==0.29.3
+
+## pip freeze (everything this interpreter can import: .venv plus the base interpreter's site-packages)
+
+aiohappyeyeballs==2.6.1
+aiohttp==3.12.14
+aiosignal==1.4.0
+aiosqlite==0.22.1
+amqtt==0.12.2
+annotated-doc==0.0.7
+annotated-types==0.7.0
+ansys-api-edb==0.2.0
+ansys-edb-core==0.2.0
+ansys-pythonnet==3.1.0rc6
+anyio==4.11.0
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.2.0
+asgiref==3.9.1
+asyncua==2.1.0
+attrs==25.3.0
+brotli==1.2.1
+certifi==2025.7.14
+cffi==2.1.1
+charset-normalizer==3.4.2
+cloudpickle==3.1.2
+clr_loader==0.2.7.post0
+colorama==0.4.6
+contourpy==1.3.3
+cryptography==51.0.1
+cycler==0.12.1
+dacite==1.9.3
+dateparser==1.2.2
+defusedxml==0.7.1
+Django==5.2.4
+edge-tts==7.2.7
+Farama-Notifications==0.0.6
+filelock==3.29.0
+fonttools==4.59.0
+fpdf2==2.8.3
+frozenlist==1.7.0
+fsspec==2026.4.0
+greenlet==3.5.3
+grpcio==1.73.1
+gymnasium==1.2.3
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.28.1
+idna==3.10
+iniconfig==2.3.1
+jax==0.12.1
+jaxlib==0.12.1
+Jinja2==3.1.6
+joblib==1.5.3
+jsonschema==4.25.0
+jsonschema-specifications==2025.4.1
+kiwisolver==1.5.0
+lxml==6.0.2
+markdown-it-py==4.3.0
+MarkupSafe==3.0.3
+matplotlib==3.10.9
+mdurl==0.1.2
+ml_dtypes==0.7.0
+mpmath==1.3.0
+multidict==6.6.3
+networkx==3.6.1
+numpy==2.2.6
+opt_einsum==3.4.0
+packaging==26.2
+paho-mqtt==2.2.0
+pandas==2.3.1
+-e git+https://github.com/Tahamahia/iiot-pdm.git@fa56bdcaf59033f428036c1c9b195961c6239748#egg=pdm
+pillow==11.3.0
+playwright==1.61.0
+pluggy==1.7.0
+plumbum==1.9.0
+propcache==0.3.2
+protobuf==4.25.8
+psutil==7.0.0
+pwdlib==0.4.2
+pyaedt==0.18.0
+pyaes==1.6.1
+pycparser==2.22
+pycryptodome==3.23.0
+pydantic==2.11.7
+pydantic_core==2.33.2
+pyedb==0.54.0
+pyee==13.0.1
+Pygments==2.21.0
+pymodbus==3.11.4
+pyparsing==3.3.2
+PyPDF2==3.0.1
+Pyrogram==2.0.106
+pyrtlsdr==0.4.0
+PySocks==1.7.1
+pytest==9.2.0
+python-binance==1.0.29
+python-dateutil==2.9.0.post0
+python-docx==1.2.0
+python-telegram-bot==21.6
+pytz==2025.2
+pywin32==311
+PyYAML==6.0.2
+referencing==0.36.2
+regex==2024.11.6
+requests==2.32.4
+rich==15.0.0
+rpds-py==0.26.0
+rpyc==6.0.2
+rtree==1.4.0
+SciencePlots==2.2.1
+scikit-learn==1.8.0
+scikit-rf==1.8.0
+scipy==1.16.1
+seaborn==0.13.2
+setuptools==81.0.0
+shapely==2.1.1
+shellingham==1.5.4
+six==1.17.0
+sniffio==1.3.1
+sortedcontainers==2.4.0
+sqlparse==0.5.3
+stable_baselines3==2.8.0
+sympy==1.14.0
+ta==0.11.0
+tabulate==0.9.0
+threadpoolctl==3.6.0
+toml==0.10.2
+tomli_w==1.2.0
+torch @ file:///C:/Users/TAHAMA~1/AppData/Local/Temp/claude/f47d056048eb84c5/59803d5b-5d04-4da6-b1ab-add8f50ff0ab/scratchpad/wheels/torch-2.15.0%2Bcu132-cp313-cp313-win_amd64.whl#sha256=7b54774dedca2a1147f1ae47451d9a8a7e88b80665fc505bf6a4f1f427d21e97
+transitions==0.9.3
+typer==0.29.3
+typing-inspection==0.4.1
+typing_extensions==4.14.1
+tzdata==2025.2
+tzlocal==5.3.1
+urllib3==2.5.0
+uv==0.13.10
+websockets==15.0.1
+yarl==1.20.1
+yt-dlp==2025.12.8
+
